@@ -5,7 +5,7 @@
     <h1 align="center">CursorPie</h1>
     <p align="center">
       <strong>Your actions, one gesture away.</strong><br>
-      Hold a mouse button or a finger on your trackpad. Flick toward an action. Release.
+      Hold a mouse button, press a key combination or hold a finger on your trackpad. Flick toward an action. Release.
     </p>
 
   <!-- Primary actions -->
@@ -37,7 +37,7 @@
 
 <img src="assets/demo.png" alt="demo">
 
-CursorPie puts a radial menu right under your pointer. Hold the middle mouse button (or touch and hold a trackpad), move toward the action you need, then release. No hunting through menus and no need to remember a long list of shortcuts.
+CursorPie puts a radial menu right under your pointer. Hold the middle mouse button, press a key combination such as Ctrl + Space, or touch and hold a trackpad, move toward the action you need, then release. No hunting through menus and no need to remember a long list of shortcuts.
 
 A slice can send a keyboard shortcut, open an application, URL or file, run a command, switch a mouse-button mode, or open a submenu. You can keep a general menu and create a different profile for each application.
 
@@ -77,9 +77,11 @@ Get the latest ready-to-install build from [GitHub Releases](https://github.com/
 </h2>
 
 1. Install and launch CursorPie.
-2. Hold the **middle mouse button**, or touch and hold your **trackpad**, for a split second (150 ms by default).
+2. Hold the **middle mouse button** for a split second (150 ms by default).
 3. Move the pointer toward a slice.
 4. Release to run the action.
+
+No middle button, as on most laptops? The welcome guide offers a **keyboard shortcut** (for example Ctrl + Space) that opens the pie at the pointer, and a **trackpad hold**. Both are off until you choose them, and you can change them any time in **Settings > Behavior > Input**. See [Keyboard shortcut](docs/user/keyboard.md) and [Trackpad hold](docs/user/trackpad.md).
 
 > [!TIP]
 > Changed your mind? Release in the middle of the pie to cancel.
@@ -96,10 +98,10 @@ Get the latest ready-to-install build from [GitHub Releases](https://github.com/
 
 | Platform                   | Status                 | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | -------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS 11+**              | Supported              | Requires the Accessibility permission. The trigger can be the middle button or one of three extra mouse buttons. Any trackpad works; Force Touch trackpads also give haptic ticks.                                                                                                                                                                                                                                                      |
-| **Windows 10 (1809) / 11** | Supported · stable     | No special permission required. The middle button is the only trigger; Windows exposes the back and forward buttons as extra buttons. Trackpad hold needs a precision touchpad.                                                                                                                                                                                                                                                         |
-| **Linux, X11 session**     | Supported · pre-stable | x86_64 packages for Ubuntu 24.04+ and Fedora 44. Nothing to set up and no permission needed. The whole feature set works; the manual checklist on real desktops is still being completed. There is no tray icon yet. Trackpad hold needs your user in the `input` group.                                                                                                                                                                |
-| **Linux, Wayland session** | Experimental           | Works on any compositor for mouse capture and shortcuts, and needs the udev rule `70-cursorpie.rules`. Per-app profiles work on KDE Plasma, Hyprland, GNOME (with the extension) and, mostly, Sway; COSMIC and niri have none. Written and tested, but not yet run on real Plasma 6.8, GNOME, Hyprland or Sway machines ([status](docs/developer/WAYLAND_SUPPORT.md#implementation-status)). Trackpad hold works through the udev rule. |
+| **macOS 11+**              | Supported              | Requires the Accessibility permission. The trigger can be the middle button or one of three extra mouse buttons, or a key combination. Any trackpad works for the (optional) trackpad hold; Force Touch trackpads also give haptic ticks.                                                                                                                                                                                                                                                      |
+| **Windows 10 (1809) / 11** | Supported · stable     | No special permission required. The middle button is the mouse trigger (Windows exposes the back and forward buttons as extra buttons); a key combination works too. Trackpad hold needs a precision touchpad.                                                                                                                                                                                                                                                         |
+| **Linux, X11 session**     | Supported · pre-stable | x86_64 packages for Ubuntu 24.04+ and Fedora 44. Nothing to set up and no permission needed. The whole feature set works; the manual checklist on real desktops is still being completed. There is no tray icon yet. A key combination works. Trackpad hold needs your user in the `input` group.                                                                                                                                                                |
+| **Linux, Wayland session** | Experimental           | Works on any compositor for mouse capture and shortcuts, and needs the udev rule `70-cursorpie.rules`. Per-app profiles work on KDE Plasma, Hyprland, GNOME (with the extension) and, mostly, Sway; COSMIC and niri have none. Written and tested, but not yet run on real Plasma 6.8, GNOME, Hyprland or Sway machines ([status](docs/developer/WAYLAND_SUPPORT.md#implementation-status)). Trackpad hold works through the udev rule. A key combination is not available (the desktop does not let a program read keys). |
 
 > [!WARNING]
 > KDE Plasma 6.8 and GNOME 50 no longer offer an X11 session, so on those desktops you are on Wayland. Read [CursorPie on Linux](docs/user/linux.md) and [Known issues](docs/user/known-issues.md) before installing.
@@ -119,6 +121,7 @@ Get the latest ready-to-install build from [GitHub Releases](https://github.com/
 | Install a release or build from source        | [Installation](docs/user/install.md)            |
 | Learn the basics in five minutes              | [Getting started](docs/user/getting-started.md) |
 | Use Linux (X11 or Wayland)                    | [CursorPie on Linux](docs/user/linux.md)        |
+| Open the pie with a key combination           | [Keyboard shortcut](docs/user/keyboard.md)      |
 | Learn gestures, slices, profiles and settings | [User guide](docs/user/README.md)               |
 | Read or edit `config.json`                    | [Configuration](docs/user/configuration.md)     |
 | Check current limitations                     | [Known issues](docs/user/known-issues.md)       |

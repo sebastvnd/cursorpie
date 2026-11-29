@@ -1,9 +1,9 @@
 [package]
 name = "cursorpie"
-version = "0.10.0"
+version = "0.10.1"
 edition = "2024"
 rust-version = "1.90"
-description = "Hold-to-open pie menu for macOS, Windows and Linux (X11 and Wayland): per-app profiles, shortcuts, launchers and submenus."
+description = "Pie menu for macOS, Windows and Linux (X11 and Wayland), opened by a mouse button, a key combination or a trackpad hold: per-app profiles, shortcuts, launchers and submenus."
 license = "MIT"
 
 authors = ["sebastvnd@gmail.com"]
@@ -34,12 +34,14 @@ exclude = [
   "/assets/js",
   "/assets/site.css",
   "/assets/site.js",
+  "/assets/modern.css",
+  "/assets/modern.js",
+  "/assets/gallery",
   "/assets/og-image.png",
   "/assets/cursorpie-logo.png",
   "/assets/icons",
   "/assets/app-icon-macos.png",
   "/icon",
-  "/docs/gifs",
   "/installer",
   "/scripts",
   "/kanban",

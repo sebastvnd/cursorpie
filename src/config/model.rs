@@ -649,8 +649,8 @@ pub struct Config {
     /// no usable GPU, and on a pie with a custom outline. See [`ui::pie::liquid`](crate::ui::pie::liquid).
     pub glass_liquid: bool,
     /// The pie is not a circle but a regular polygon with rounded corners (see
-    /// [`Outline`](crate::geometry::Outline)); the three numbers below shape it. Off (the
-    /// default): a circle, as before.
+    /// [`Outline`](crate::geometry::Outline)); the three numbers below shape it. On by default
+    /// (8 sides, 55 % round, turned 240 degrees); off: a circle.
     pub pie_custom_shape: bool,
     /// Custom shape: how many sides the polygon has (3 to 12).
     pub pie_sides: u8,
@@ -658,14 +658,13 @@ pub struct Config {
     pub pie_round: u8,
     /// Custom shape: how far the polygon is turned, in degrees (0 = a flat side faces left).
     pub pie_turn: u16,
-    /// Trackpad (macOS) or precision touchpad (Windows): touching and holding opens the pie. Off:
-    /// the touch source never starts (on macOS the private touch framework is never loaded, on
-    /// Windows nothing is registered with Raw Input).
+    /// Trackpad (macOS), precision touchpad (Windows) or touchpad (Linux): touching and holding
+    /// opens the pie. **Off by default**, and never switched on for the person: they turn it on in
+    /// Settings > Behavior > Trackpad, on the welcome guide, or with the scan button. Off: the touch
+    /// source never starts (on macOS the private touch framework is never loaded, on Windows
+    /// nothing is registered with Raw Input, on Linux `/dev/input` is not opened). Files from
+    /// 0.10.0 and before may still carry `touch_auto_done`; it is ignored.
     pub touch_trigger: bool,
-    /// The automatic switching on of [`Config::touch_trigger`] for a found trackpad is over: it
-    /// switched the hold on once, or the person decided (the switch or the scan in Settings).
-    /// While this is false, every start that finds a trackpad switches the hold on.
-    pub touch_auto_done: bool,
     /// Trackpad: how little the holding finger may move, in millimeters on the surface, before the
     /// hold stops counting.
     pub touch_still_mm: f32,

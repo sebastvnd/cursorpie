@@ -12,7 +12,7 @@ fn main() {
         // An executable with no company, description or product name is treated with far more
         // suspicion than one that says what it is.
         res.set("ProductName", "CursorPie")
-            .set("FileDescription", "CursorPie - hold-to-open pie menu")
+            .set("FileDescription", "CursorPie - pie menu")
             .set("CompanyName", "Sebastvnd")
             .set("LegalCopyright", "Copyright (c) 2026 Sebastvnd")
             .set("OriginalFilename", "cursorpie.exe")

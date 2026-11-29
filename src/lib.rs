@@ -1,6 +1,6 @@
 //! # CursorPie
 //!
-//! A hold-to-open **pie menu for macOS, Windows and Linux**: hold a mouse button or touch and hold a trackpad, flick toward a slice, release.
+//! A **pie menu for macOS, Windows and Linux**: hold a mouse button, press a key combination or touch and hold a trackpad, flick toward a slice, release.
 //! A slice can send a shortcut, launch an app, open a URL, run a shell command, open a submenu,
 //! or remap the mouse's back/forward buttons. Every app can have its own pie ("profile").
 //!
@@ -233,11 +233,9 @@ pub fn run() -> eframe::Result<()> {
             // executable are written again, before the extension connects and finds them old
             refresh::run();
             bridge::apply(config::cfg().browser_bridge); // the optional browser extension link
-            // decided before anything can write config.json (on the very first start), and before
-            // the tap starts, so a trackpad that is there works from the first hold (the switch is
-            // turned on once when one is found, see tap::touch::probe)
+            // decided before anything can write config.json (on the very first start). The trackpad
+            // hold stays off until the person turns it on (Settings or the welcome guide)
             let first_start = config::welcome_due();
-            tap::enable_trackpad_on_first_start(first_start);
             tap::spawn(notifier.clone());
             mouse::spawn_watcher(notifier.clone());
             let tray = ui::tray::build(&notifier);

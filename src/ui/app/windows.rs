@@ -663,9 +663,7 @@ impl App {
     /// hides the window or turns it into Settings (the "Open Settings" button).
     pub fn finish_welcome(&mut self, ctx: &egui::Context) {
         crate::config::mark_welcomed();
-        self.ed.stop_recording(); // the key page listens for a combination while it is open
-        // a trackpad found at the first start switched its hold on; this is where it is written
-        crate::tap::save_first_start_trackpad();
+        self.ed.stop_recording(); // the trigger page listens for a combination while it is open
         let (apply, login, open_settings, picks, intelligent) = match &self.welcome {
             Some(w) => (
                 w.apply,
@@ -686,38 +684,23 @@ impl App {
             };
             config::save_config(&snapshot);
         }
-        // the key combination of the keyboard page: only when the guide was finished
-        let key = self.welcome.as_ref().and_then(|w| w.key);
-        let key_app = self.welcome.as_ref().and_then(|w| w.key_app);
-        if apply {
+        // what the trigger page chose (the keyboard combinations and the trackpad hold): only when
+        // the guide was finished
+        if apply && let Some(w) = &self.welcome {
             let snapshot = {
                 let mut c = cfg();
-                if let Some(sc) = key {
-                    c.set_key_trigger(false, sc);
-                }
-                // the page started from what the config has, so this keeps, changes or removes it
-                let main = c.key_trigger;
-                c.key_trigger_app =
-                    key_app.filter(|a| main.is_none_or(|k| (k.key, k.mods) != (a.key, a.mods)));
+                w.apply_to(&mut c);
                 c.clone()
             };
             config::save_config(&snapshot);
         }
-        // the intelligent pie, when the person asked for it on the last page: as Settings does when
-        // the feature is switched on, the general pie gets an intelligent slice to show it
+        // the intelligent pie, when the person asked for it on the last page: only the feature is
+        // switched on. The pie is left as it is: no intelligent slice is added behind the
+        // person's back (one can be added in Settings > Behavior > Intelligent)
         if apply && intelligent {
             let snapshot = {
                 let mut c = cfg();
                 c.smart.enabled = true;
-                let general = c.global_profile();
-                let has = c.profiles.iter().any(|p| {
-                    p.items
-                        .iter()
-                        .any(|i| matches!(i.kind, config::ItemKind::Smart(_)))
-                });
-                if !has {
-                    crate::smart::add_slice(&mut c, general);
-                }
                 c.clone()
             };
             config::save_config(&snapshot);

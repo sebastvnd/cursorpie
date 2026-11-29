@@ -206,8 +206,9 @@ pub fn trail_node_at(nodes: &[TrailNode], dx: f32, dy: f32) -> Option<usize> {
 /// are rounded. Sides of a polygon, the roundness of its corners in percent (100 = a circle) and
 /// the turn of the whole outline in degrees (0 = a flat side faces left, where slice 0 is).
 pub const PIE_SIDES_RANGE: (u8, u8) = (3, 12);
-pub const PIE_SIDES_DEFAULT: u8 = 4;
-pub const PIE_ROUND_DEFAULT: u8 = 45;
+pub const PIE_SIDES_DEFAULT: u8 = 8;
+pub const PIE_ROUND_DEFAULT: u8 = 55;
+pub const PIE_TURN_DEFAULT: u16 = 240;
 pub const PIE_TURN_MAX: u16 = 359;
 
 /// How far from the center the rim of the pie is in each direction, in outer radii (at most 1, so

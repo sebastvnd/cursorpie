@@ -9,18 +9,20 @@ Download the package for your system from the
 
 ## 2. Try the gesture
 
-1. Hold the **middle mouse button**, or touch and hold your **trackpad** (see below), for a split second (150 ms by default).
+1. Hold the **middle mouse button** for a split second (150 ms by default). No middle button? See "Other ways to open the pie" below.
 2. Move the pointer toward a slice. It highlights.
 3. Release to run it. Release in the center to cancel.
 
-<img src="../gifs/02-hold-flick-release.gif" width="720" alt="Hold the middle button, flick to a slice, release">
+### Other ways to open the pie
 
-Changed your mind? Release in the center of the pie:
+On a laptop there is often no middle button, and a mouse is not always at hand. Two more ways open the same pie. **Both
+are off until you choose them**: the welcome guide offers them on its third page (the keyboard first, on a laptop), and
+**Settings > Behavior > Input** has them at any time.
 
-<img src="../gifs/03-cancel-in-the-middle.gif" width="720" alt="Cancel by releasing in the center">
-
-No middle button? Turn on *Open the pie with a trackpad hold* in **Settings > Behavior > Trackpad**, press Save, then touch
-and hold the trackpad. See [Trackpad hold](trackpad.md).
+| Way | What you do | Read |
+|---|---|---|
+| **Keyboard shortcut** | Press a key combination you chose, such as Ctrl + Space. The pie opens under the pointer. Let go over a slice, or click, to run it | [Keyboard shortcut](keyboard.md) |
+| **Trackpad hold** | Touch and hold the trackpad with one finger, flick toward a slice, lift the finger | [Trackpad hold](trackpad.md) |
 
 ## 3. Open Settings
 
@@ -39,6 +41,7 @@ of the top ring, a progress arc fills around the center disc and Settings opens 
 | Chain actions (copy, open, wait, paste) | [Flows](flows.md) |
 | Change timings, looks, backups | [Settings and backups](settings.md) |
 | Edit `config.json` by hand | [Configuration](configuration.md) |
+| Open the pie with the keyboard | [Keyboard shortcut](keyboard.md) |
 | Use Linux | [CursorPie on Linux](linux.md) |
 | Fix a problem | [Known issues](known-issues.md) |
 
@@ -48,5 +51,6 @@ of the top ring, a progress arc fills around the center disc and Settings opens 
 - **Windows:** CursorPie lives in the system tray.
 - **Linux X11:** nothing to set up. **Linux Wayland:** install the udev rule, see [CursorPie on Linux](linux.md).
 
-A short welcome window, drawn in the Gen Z style of the website, opens on the first start; skip it with **Skip** or `Esc`. The file `welcome_shown` next to
+A short welcome window, drawn in the Gen Z style of the website, opens on the first start; skip it with **Skip** or `Esc`. Its third page asks how you want to
+open the pie (mouse, keyboard shortcut, trackpad hold), and nothing you choose there is saved unless you finish with **Done**. The file `welcome_shown` next to
 `config.json` remembers that it was shown; delete it to see the window again.

@@ -161,21 +161,34 @@ for every button look.
 
 ## The welcome window
 
-The first start (and "Welcome guide..." in the tray menu) shows an 820 x 580 pt card (`WELCOME_SIZE`,
-shrunk by `welcome_size_for` on small displays, never below 660 x 500 pt) in the same window as Settings,
+The first start (and "Welcome guide..." in the tray menu) shows a 900 x 640 pt card (`WELCOME_SIZE`,
+shrunk by `welcome_size_for` on small displays, never below 720 x 540 pt, `WELCOME_MIN`) in the same window as Settings,
 with the same shadow, outline, colors, open/close animation and widgets. It has a top bar (logo, name,
 Skip; the first page has the logo in its middle instead), a page in the middle and a footer (Back, page dots
 in the center, Next or Done). It is kept quiet: one idea per page, centered, few words.
 
-- Four pages: the logo, the name and "Get started"; the permission (macOS: Accessibility, with a status that
+- Five pages: the logo, the name and "Get started"; the permission (macOS: Accessibility, with a status that
   refreshes every second; Windows: the system tray; Linux: the notes and, on Wayland, the udev rule); "What do
-  you do most?" (shapes the first pie); and "You're all set" with the launch-at-login box.
+  you do most?" (shapes the first pie); "How do you want to open the pie?"; and "You're all set" with the
+  launch-at-login and intelligent-pie boxes. The last page puts the celebrating mascot centered above the title.
+- The page "How do you want to open the pie?" (`trigger_page`) is an **offer**, not a requirement, and is kept minimal:
+  a large **stage** to record the keyboard shortcut, and under it three **circles** for *Mouse*, *Keyboard* and
+  *Trackpad*. A circle that is off is plain gray with no color; one that is on is filled with a color and a hard shadow.
+  With the keyboard on, the stage is a white sticker panel: the whole panel is the click target that starts listening, it
+  shows big keycaps (and the modifiers as they are held), and a footer strip holds the optional combination for the app in
+  front. With it off, the stage is a flat gray panel that says so, and a click on it turns the keyboard on. The page is
+  roomy from a body height of `ROOMY_NEED` points (taller stage, bigger caps and circles) and compact below it, so it
+  fits the smallest card. The trackpad hold is off by default and is never switched on for the person, so it starts off;
+  on a laptop (a trackpad is found, counted without starting the touch source) the keyboard starts on and says
+  "Recommended for laptops", because many laptop users prefer a key combination to a hold. "Next" waits for the first
+  combination while the keyboard is on. In a Wayland session the keyboard says it is not available. The choices are
+  written with "Done" by `Welcome::apply_to`.
 - It is a mode of the Settings window, not a second window: `App::welcome` is `Some` and
   `settings_open` is true, so the pie stays hidden while it is open.
 - The only text that depends on the OS lives in pure functions of `Os` (`setup_title`, `setup_lead`,
-  `setup_steps`), so a test covers both systems.
+  `setup_steps`, `touch_note`), so a test covers every system.
 - Esc and Skip close it without applying anything; Done also applies the picked
-  persona and the launch-at-login box. Either way it is remembered as shown.
+  persona, the ways to open the pie, the intelligent-pie box and the launch-at-login box. Either way it is remembered as shown.
 
 ## The pie
 
@@ -226,7 +239,7 @@ in both appearances (`draw::genz_colors`). Its functions (`slice`, `core`) mirro
 the badges and the preview in Settings choose a material the same way (`pie::Material` is the choice, with its
 colors, for the demos).
 
-**Shape.** The pie is a circle unless `pie_custom_shape` is on, and then a regular polygon with rounded corners
+**Shape.** The pie is a regular polygon with rounded corners (`pie_custom_shape`, on by default: 8 sides, 55 % round, turned 240 degrees) unless that is switched off, and then a circle
 (`geometry::Outline`: sides, roundness, turn; it never leaves the circle of the window). Every ring is still made
 as a plain donut and then moved along its radius by one `draw::Bend` (inner edge a circle, outer edge the outline,
 radii between stretched), so the slices of all three materials, their outlines, the rim and the shadow take the
@@ -438,8 +451,12 @@ at the very least change the display scaling once:
 - [ ] Use an image icon with a transparent background: no dark halo around it.
 - [ ] Icon picker, **Mine** page, with 100 or more images in the `icons` folder: scrolling stays smooth, tiles show a dot-dot-dot for a moment and then their image, and memory does not jump when the page opens.
 - [ ] Choose an image over 1000 px with **Image...**: the status bar says it was shrunk, the icon stays sharp, the original is untouched. Choose a text file renamed `.png`: the status bar says it cannot be read.
-- [ ] Welcome window (delete `welcome_shown`, or use the tray item): the three pages fit without scrolling at
+- [ ] Welcome window (delete `welcome_shown`, or use the tray item): the five pages fit without scrolling at
       the smallest card size, the page dots follow Back and Next, and Skip, Esc and Enter behave as the buttons say.
+- [ ] Welcome window, page 3: on a laptop the *Keyboard* circle is colored and says "Recommended for laptops", *Trackpad* is
+      gray, and "Next" waits for a combination until *Keyboard* is turned off. On a desktop with no trackpad
+      both are gray. After "Done" the combination opens the pie and the trackpad hold is off (Settings > Behavior > Input).
+      In a Wayland session the *Keyboard* circle says it is not available.
 - [ ] Windows: hold the trigger over a bright window (a white page): the pie floats over it with no
       black or white box around the ring, and the same for the margin around the Settings card.
 - [ ] Linux (X11): hold the trigger over a bright window: the pie floats over it with no black box. Repeat

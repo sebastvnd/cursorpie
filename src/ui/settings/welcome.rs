@@ -18,7 +18,7 @@
 //! |   page 1  Permissions  (macOS: Accessibility,          |
 //! |                         Windows: the system tray, ...) |
 //! |   page 2  About you    (what do you do most?)          |
-//! |   page 3  Shortcut     (the key combination; required) |
+//! |   page 3  Open the pie (mouse, keyboard, trackpad)     |
 //! |   page 4  Done         (launch at login, intelligent pie) |
 //! |                                                        |
 //! +--------------------------------------------------------+
@@ -30,17 +30,24 @@
 //! guide ends with "Done" (see `App::finish_welcome` and [`crate::config::persona::apply`]), so Skip and Esc leave
 //! the pie as it was.
 //!
-//! Page 3 asks for the key combination that opens the pie ([`crate::tap`]'s keyboard trigger) and
-//! **cannot be passed without one** (except where the system does not allow the keyboard trigger, a
-//! Wayland session: see [`key_required`]). It listens as soon as it is shown and writes what is
-//! pressed as it is pressed: the modifiers held show at once as keycaps, and the key that ends the
-//! combination completes it. The combination is kept in [`Welcome::key`] and written into the config
-//! only with "Done", like the picks.
+//! Page 3 **offers the ways to open the pie** and lets the person choose, with as little on the page as
+//! possible: one big **stage** to record the keyboard shortcut ([`crate::tap`]'s keyboard trigger), and
+//! under it three **circles** for the mouse (always on, shown for information), the keyboard and the
+//! **trackpad hold**. A circle that is off is plain gray; one that is on takes a color. Many laptop users
+//! would rather press keys than hold a finger on the trackpad, and the trackpad hold is **off by
+//! default**, so on a laptop (a trackpad is found, see [`Welcome::laptop`]) the keyboard is on from the
+//! start and says "Recommended for laptops"; a click on its circle turns it off. With the keyboard on the
+//! guide cannot be passed until the combination is set (see [`Welcome::can_continue`]). Where the
+//! system does not allow the keyboard trigger (a Wayland session: see [`key_required`]) the stage says so
+//! and the keyboard cannot be turned on.
 //!
-//! Below the combination sits an optional second one that opens the pie of the app in front
-//! ([`Welcome::key_app`]). Each combination is a roomy box with no buttons: click it and press the
-//! keys; the box that takes them gets an accent edge. The intelligent pie box on the last
-//! page starts from `smart.enabled`, so it shows what Settings already has.
+//! The stage listens when it is clicked and writes what is pressed as it is pressed: the modifiers held
+//! show at once as keycaps, and the key that ends the combination completes it. A small row at its foot
+//! is optional and sets the combination for the pie of the app in front ([`Welcome::key_app`]). The
+//! choices are kept in [`Welcome::use_keys`], [`Welcome::key`], [`Welcome::key_app`] and
+//! [`Welcome::use_touch`] and are written into the config only with "Done" ([`Welcome::apply_to`]), like
+//! the picks. The intelligent pie box on the last page starts from `smart.enabled`, so it shows what
+//! Settings already has.
 //!
 //! The texts that differ between macOS, Windows and Linux are small pure functions of [`Os`], so a
 //! test can check all of them without running on all.
@@ -66,8 +73,8 @@ use std::time::Duration;
 /// Number of pages of the welcome window.
 pub const PAGES: usize = 5;
 
-/// The page that asks for the key combination.
-pub const KEY_PAGE: usize = 3;
+/// The page that offers the ways to open the pie (mouse, keyboard, trackpad).
+pub const TRIGGER_PAGE: usize = 3;
 
 /// Room the body leaves at its right (and the clip leaves below it) for the hard shadow of a
 /// sticker on the edge, so no shadow is cut off.
@@ -79,10 +86,8 @@ const INTRO_MASCOT_SCALE: f32 = 1.22;
 /// (right and down). Together with [`INTRO_MASCOT_SCALE`] these are the numbers to change to move it.
 const INTRO_MASCOT_SHIFT: [f32; 2] = [0.15, 0.31];
 
-/// The mascot of the last page needs this much free space at the side of the toggles to show.
-const READY_MASCOT_MIN_MARGIN: f32 = 150.0;
-/// Its largest side.
-const READY_MASCOT_MAX: f32 = 140.0;
+/// The largest side of the mascot of the last page (it shrinks on a small card, down to 64).
+const READY_MASCOT_MAX: f32 = 128.0;
 
 /// Height of the top bar.
 const TOP_H: f32 = 72.0;
@@ -155,9 +160,19 @@ pub struct Welcome {
     /// What the person said they do most (page 2), in the order they picked it. Empty: nothing was
     /// picked and the pie stays as it is.
     pub picks: Vec<Persona>,
+    /// The keyboard of page 3 is on: the pie opens with a key combination. Starts ticked
+    /// when the config has a combination, or on a laptop with nothing chosen yet (see
+    /// `default_use_keys`). Never true where the keyboard trigger cannot work (`key_required`).
+    pub use_keys: bool,
+    /// The *Trackpad* card of page 3 is ticked: a touch and hold opens the pie. Starts as
+    /// `touch_trigger` is in the config, so **off for a new install**.
+    pub use_touch: bool,
+    /// A trackpad was found when the guide opened (a count that starts nothing, see
+    /// `tap::touch::probe`): the keyboard card is offered first and recommended.
+    pub laptop: bool,
     /// The key combination that opens the pie (page 3). Starts as the one the config already has,
     /// so opening the guide again from the tray does not ask for what is set. Written into the
-    /// config only when the guide ends with "Done".
+    /// config only when the guide ends with "Done", and only while [`Welcome::use_keys`] is true.
     pub key: Option<crate::keys::Shortcut>,
     /// The optional second combination of page 3: it opens the pie of the app in front (see
     /// [`crate::config::Config::key_trigger_app`]). Starts as the config has it; written with
@@ -178,10 +193,17 @@ impl Welcome {
         // one lock, read once and let go: `cfg()` is a mutex guard, and a guard taken inside the
         // struct below would live to the end of the statement, so a second `cfg()` there would wait
         // for the first one forever (the window froze)
-        let (intelligent, key, key_app) = {
+        let (intelligent, key, key_app, touch) = {
             let c = cfg();
-            (c.smart.enabled, c.key_trigger, c.key_trigger_app)
+            (
+                c.smart.enabled,
+                c.key_trigger,
+                c.key_trigger_app,
+                c.touch_trigger,
+            )
         };
+        // a look at the system that starts nothing: it only counts the trackpads
+        let laptop = crate::platform::probe_trackpads() > 0;
         Self {
             page: 0,
             launch_at_login,
@@ -191,6 +213,9 @@ impl Welcome {
             apply: false,
             open_settings_after: false,
             picks: Vec::new(),
+            use_keys: default_use_keys(laptop, key.is_some(), touch, key_required()),
+            use_touch: touch,
+            laptop,
             key,
             key_app,
             key_hint: false,
@@ -236,13 +261,49 @@ impl Welcome {
         true
     }
 
-    /// Whether the guide may leave `page` forward: the key page needs a combination.
+    /// Whether the guide may leave `page` forward: with *Keyboard* ticked, page 3 needs a combination
+    /// (untick the card to go on without one).
     pub fn can_continue(&self, page: usize) -> bool {
-        page != KEY_PAGE || self.key.is_some() || !key_required()
+        page != TRIGGER_PAGE || !self.use_keys || !key_required() || self.key.is_some()
+    }
+
+    /// Writes what page 3 chose into `c`. Called when the guide ends with "Done" (Skip and Esc leave
+    /// the config as it was).
+    ///
+    /// * The trackpad hold is switched on or off as the card says.
+    /// * Where the keyboard trigger works: with *Keyboard* ticked the combination (and the optional
+    ///   second one) is kept or changed; unticked, both are removed. In a Wayland session the config
+    ///   is not touched, because the card could not be used.
+    pub fn apply_to(&self, c: &mut crate::config::Config) {
+        c.touch_trigger = self.use_touch;
+        if !key_required() {
+            return;
+        }
+        if self.use_keys {
+            if let Some(sc) = self.key {
+                c.set_key_trigger(false, sc);
+            }
+            // the page started from what the config has, so this keeps, changes or removes it
+            let main = c.key_trigger;
+            c.key_trigger_app = self
+                .key_app
+                .filter(|a| main.is_none_or(|k| (k.key, k.mods) != (a.key, a.mods)));
+        } else {
+            c.key_trigger = None;
+            c.key_trigger_app = None;
+        }
     }
 }
 
-/// Whether the key page cannot be passed without a combination: it can everywhere the keyboard
+/// Whether the keyboard starts on: when the config already has a combination, or on a
+/// laptop where nothing was chosen yet (no combination, no trackpad hold). Many laptop users prefer a
+/// key combination to a hold on the trackpad, and the trackpad hold is off by default, so the keyboard
+/// is the way offered first there. Never where the keyboard trigger cannot work (`possible` false).
+pub fn default_use_keys(laptop: bool, has_key: bool, touch_on: bool, possible: bool) -> bool {
+    possible && (has_key || (laptop && !touch_on))
+}
+
+/// Whether the keyboard card of page 3 can be used: it can everywhere the keyboard
 /// trigger works. A Wayland session does not allow a program to read keys while another app has the
 /// focus, so there the page only says so.
 pub fn key_required() -> bool {
@@ -265,7 +326,7 @@ pub fn mod_names_in(os: Os, mods: u8) -> Vec<&'static str> {
     .collect()
 }
 
-/// What the key page shows: the keys of the combination, one keycap each, or the modifiers held so
+/// What a row of page 3 shows: the keys of the combination, one keycap each, or the modifiers held so
 /// far followed by a gap for the key still to come.
 #[derive(Debug, PartialEq, Eq)]
 pub enum KeyView {
@@ -277,7 +338,7 @@ pub enum KeyView {
     Set(Vec<String>),
 }
 
-/// What the key page shows now: `live` are the modifiers held at this moment (only looked at while
+/// What a row of page 3 shows now: `live` are the modifiers held at this moment (only looked at while
 /// `listening`), `key` the combination that is set.
 pub fn key_view(os: Os, key: Option<&crate::keys::Shortcut>, listening: bool, live: u8) -> KeyView {
     if listening && live != 0 {
@@ -295,9 +356,13 @@ pub fn key_view(os: Os, key: Option<&crate::keys::Shortcut>, listening: bool, li
     }
 }
 
-/// What the key page asked for this frame.
+/// What the page of the triggers asked for this frame.
 pub enum KeyAction {
     None,
+    /// Turn the keyboard on or off.
+    ToggleKeys,
+    /// Tick or untick the *Trackpad* card.
+    ToggleTouch,
     /// Start recording the combination of this slot (or stop, when it is being recorded).
     Record(Slot),
     /// Take the combination of the pie of the app away.
@@ -430,8 +495,8 @@ impl App {
             return;
         };
 
-        // the key page listens while it is on screen, once (see `Welcome::key_armed`), and stops
-        // listening when the person leaves it
+        // the trigger page listens while it is on screen with *Keyboard* ticked, once (see
+        // `Welcome::key_armed`), and stops listening when the person leaves it or unticks the card
         let key_slot = Slot::KeyPie;
         let rec_slot: Option<Slot> = self
             .ed
@@ -440,7 +505,10 @@ impl App {
             .map(|r| r.slot)
             .filter(|s| matches!(s, Slot::KeyPie | Slot::KeyPieApp));
         let listening = rec_slot.is_some();
-        if page == KEY_PAGE && key_required() {
+        let want_keys = page == TRIGGER_PAGE
+            && key_required()
+            && self.welcome.as_ref().is_some_and(|w| w.use_keys);
+        if want_keys {
             if let Some(w) = self.welcome.as_mut()
                 && !w.key_armed
                 && w.key.is_none()
@@ -468,7 +536,7 @@ impl App {
             ctx.request_repaint();
         }
 
-        // Esc closes the guide, unless it is cancelling a recording of the key page
+        // Esc closes the guide, unless it is cancelling a recording of page 3
         if self.closing.is_none() && !listening && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
             self.closing = Some(false);
         }
@@ -541,7 +609,7 @@ impl App {
                             persona_page(ui, w, accent);
                         }
                     }
-                    KEY_PAGE => {
+                    TRIGGER_PAGE => {
                         if let Some(w) = self.welcome.as_mut() {
                             let m = ctx.input(|i| i.modifiers);
                             let mut live = self.ed.key_rec.held_bits();
@@ -555,8 +623,19 @@ impl App {
                                     live |= bit;
                                 }
                             }
-                            match key_page(ui, w, accent, platform::OS, rec_slot, live) {
+                            match trigger_page(ui, w, accent, platform::OS, rec_slot, live) {
                                 KeyAction::None => {}
+                                KeyAction::ToggleKeys => {
+                                    w.use_keys = !w.use_keys;
+                                    w.key_hint = false;
+                                    w.key_dup = false;
+                                    // ticked again with nothing set: listen again
+                                    w.key_armed = false;
+                                    if !w.use_keys {
+                                        self.ed.stop_recording();
+                                    }
+                                }
+                                KeyAction::ToggleTouch => w.use_touch = !w.use_touch,
                                 KeyAction::Record(slot) => {
                                     w.key_hint = false;
                                     w.key_dup = false;
@@ -631,7 +710,7 @@ impl App {
                     .layout(egui::Layout::right_to_left(egui::Align::Center)),
                 |ui| {
                     if page + 1 < PAGES {
-                        // the key page cannot be passed without a combination
+                        // with *Keyboard* ticked, page 3 cannot be passed without a combination
                         let ok = self.welcome.as_ref().is_none_or(|w| w.can_continue(page));
                         ui.add_enabled_ui(ok, |ui| {
                             if button(
@@ -969,22 +1048,31 @@ fn persona_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32) {
     });
 }
 
-/// Height and font size of a keycap of the key page.
+/// Height and font size of a keycap of page 3.
 const CAP_H: f32 = 36.0;
 const CAP_FONT: f32 = 16.0;
 
-/// A keycap of the key page: a small sticker with the name of the key in it. `ghost` draws the gap
-/// where the key that is still to come will be. Returns the width used.
-fn keycap(painter: &egui::Painter, at: egui::Pos2, text: &str, tone: Color32, ghost: bool) -> f32 {
-    const H: f32 = CAP_H;
+/// A keycap of page 3: a small sticker with the name of the key in it. `ghost` draws the gap
+/// where the key that is still to come will be. `k` scales the whole cap (1.0 is [`CAP_H`] high).
+/// Returns the width used.
+fn keycap(
+    painter: &egui::Painter,
+    at: egui::Pos2,
+    text: &str,
+    tone: Color32,
+    ghost: bool,
+    k: f32,
+) -> f32 {
+    let h = CAP_H * k;
+    let font = CAP_FONT * k;
     let galley = painter.layout_no_wrap(
         text.to_owned(),
-        egui::FontId::new(CAP_FONT, fonts::semibold()),
+        egui::FontId::new(font, fonts::semibold()),
         pal().text,
     );
-    let w = (galley.size().x + 28.0).max(H);
-    let rect = egui::Rect::from_min_size(at, Vec2::new(w, H));
-    let radius = egui::CornerRadius::same(12);
+    let w = (galley.size().x + 28.0 * k).max(h);
+    let rect = egui::Rect::from_min_size(at, Vec2::new(w, h));
+    let radius = egui::CornerRadius::same((12.0 * k) as u8);
     if ghost {
         painter.rect_stroke(
             rect,
@@ -996,7 +1084,7 @@ fn keycap(painter: &egui::Painter, at: egui::Pos2, text: &str, tone: Color32, gh
             rect.center(),
             egui::Align2::CENTER_CENTER,
             text,
-            egui::FontId::new(CAP_FONT, fonts::semibold()),
+            egui::FontId::new(font, fonts::semibold()),
             pal().muted,
         );
     } else {
@@ -1014,12 +1102,37 @@ fn keycap(painter: &egui::Painter, at: egui::Pos2, text: &str, tone: Color32, gh
     w
 }
 
-/// Page 3: the key combination that opens the pie, and an optional second one for the pie of the
-/// app in front. Two roomy boxes, centered, and no buttons: click a box and press the keys. The box
-/// that will take the keys gets an accent edge (a soft one while the pointer is over it), the
-/// modifiers held show at once as keycaps, and the key that ends the combination completes it.
-/// A small cross on the second box removes it. The first one is required: "Next" waits for it.
-fn key_page(
+/// The line of small print under page 3 while *Trackpad* is ticked: what the hold needs on `os`.
+pub fn touch_note(os: Os) -> &'static str {
+    match os {
+        Os::Mac => "Touch and hold the trackpad, flick toward a slice, lift to run it.",
+        Os::Windows => {
+            "Needs a precision touchpad. Touch and hold, flick toward a slice, lift to run it."
+        }
+        Os::Linux => {
+            "Needs your user in the input group (X11) or the udev rule (Wayland). See Settings > Behavior > Trackpad."
+        }
+    }
+}
+
+/// The height of the body from which page 3 uses its roomy layout (the smaller one fits the
+/// smallest card).
+const ROOMY_NEED: f32 = 440.0;
+
+/// Page 3: how the pie is opened. Minimal: one big stage and three circles.
+///
+/// The **stage** is the keyboard shortcut. With *Keyboard* on it is a wide, calm panel where the keys
+/// are recorded: click it, press the keys, and they appear as big keycaps (the modifiers show as they
+/// are held, the key that ends the combination completes it). A quiet strip at its foot adds an
+/// optional second combination for the app in front. With *Keyboard* off it is a gray, flat
+/// placeholder that says so.
+///
+/// Under the stage, **three circles** stand for the ways to open the pie: the mouse (always on),
+/// the keyboard and the trackpad. A circle is **gray** while its way is off and takes its color
+/// when it is on; a click switches it. On a laptop the keyboard says "Recommended for laptops",
+/// because a key combination is what most laptop users prefer to a hold on the trackpad. One line
+/// of small print under the circles says what is happening or what the trackpad needs.
+fn trigger_page(
     ui: &mut egui::Ui,
     w: &mut Welcome,
     accent: Color32,
@@ -1027,160 +1140,109 @@ fn key_page(
     rec: Option<Slot>,
     live: u8,
 ) -> KeyAction {
-    const CARD_GAP: f32 = 16.0;
-    const INSET: f32 = 20.0;
     let ctx = ui.ctx().clone();
-    let required = key_required();
+    let keys_ok = key_required();
+    let showing = w.use_keys && keys_ok;
+    let roomy = ui.available_height() >= ROOMY_NEED;
+    // (stage height, space between the parts, scale of the big keycaps, circle diameter, footer of the stage)
+    let (stage_h, gap, k, dia, foot_h) = if roomy {
+        (186.0, 26.0, 1.3_f32, 60.0, 46.0)
+    } else {
+        (128.0, 16.0, 1.0, 52.0, 40.0)
+    };
     let mut action = KeyAction::None;
     ui.with_layout(egui::Layout::top_down(egui::Align::Center), |ui| {
-        heading(ui, "Open the pie with your keys");
-        muted(
-            ui,
-            if required {
-                "Press the keys you want, for example Ctrl + Space."
-            } else {
-                "Not available in this session."
-            },
+        heading(ui, "How do you want to open the pie?");
+        muted(ui, "Choose a way below. You can change it any time in Settings.");
+        ui.add_space(gap);
+        ui.spacing_mut().item_spacing.y = 0.0;
+        let painter = ui.painter().clone();
+
+        // ------------------------------------------------------------ the stage
+        let (area, _) = ui.allocate_exact_size(
+            Vec2::new(ui.available_width(), stage_h + HARD),
+            egui::Sense::hover(),
         );
-        ui.add_space(8.0);
-        if !required {
-            muted(
-                ui,
-                "The mouse trigger and the trackpad still work. You can continue.",
-            );
-            return;
-        }
-        ui.spacing_mut().item_spacing.y = CARD_GAP;
-        let width = ui.available_width().min(540.0);
-        // as roomy as the page allows: what is left, less the gap, the hint and the shadows
-        let card_h =
-            ((ui.available_height() - 2.0 * CARD_GAP - 26.0) / 2.0 - HARD).clamp(104.0, 140.0);
-        let rows = [
-            (
-                Slot::KeyPie,
-                "Open the pie",
-                "Your general pie. Required.",
-                w.key,
-                candy(4),
-            ),
-            (
-                Slot::KeyPieApp,
-                "Open the pie of the app",
-                "The app in front. Optional.",
-                w.key_app,
-                candy(1),
-            ),
-        ];
-        for (i, (slot, title, hint, key, tone)) in rows.into_iter().enumerate() {
-            let painter = ui.painter().clone();
-            let (full, resp) =
-                ui.allocate_exact_size(Vec2::new(width, card_h + HARD), egui::Sense::click());
-            let resp = resp.on_hover_cursor(egui::CursorIcon::PointingHand);
-            let rect = egui::Rect::from_min_size(full.min, Vec2::new(width - HARD, card_h));
-            let recording = rec == Some(slot);
-            let on =
-                ctx.animate_bool_with_time(egui::Id::new(("welcome_key_on", i)), recording, 0.15);
+        let stage = egui::Rect::from_center_size(
+            egui::pos2(area.center().x - HARD / 2.0, area.min.y + stage_h / 2.0),
+            Vec2::new((area.width() - HARD).min(640.0), stage_h),
+        );
+        if showing {
+            let main = egui::Rect::from_min_max(stage.min, egui::pos2(stage.max.x, stage.max.y - foot_h));
+            let foot = egui::Rect::from_min_max(egui::pos2(stage.min.x, stage.max.y - foot_h), stage.max);
+            let main_resp = ui
+                .interact(main, egui::Id::new("welcome_stage_main"), egui::Sense::click())
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            let foot_resp = ui
+                .interact(foot, egui::Id::new("welcome_stage_foot"), egui::Sense::click())
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            let rec_main = rec == Some(Slot::KeyPie);
+            let rec_app = rec == Some(Slot::KeyPieApp);
+            let on_main =
+                ctx.animate_bool_with_time(egui::Id::new("welcome_stage_on"), rec_main, 0.15);
+            let on_app =
+                ctx.animate_bool_with_time(egui::Id::new("welcome_stage_app_on"), rec_app, 0.15);
             let hot = ctx.animate_bool_with_time(
-                egui::Id::new(("welcome_key_hot", i)),
-                resp.hovered() && !recording,
+                egui::Id::new("welcome_stage_hot"),
+                main_resp.hovered() && !rec_main,
                 0.12,
             );
             sticker(
                 &painter,
-                rect,
+                stage,
                 panel_r(),
-                pal().card.lerp_to_gamma(accent, 0.12 * on),
+                pal().card.lerp_to_gamma(accent, 0.10 * on_main.max(on_app)),
             );
-            // the edge says where the keys will go: the accent while recording, softer on hover
-            let edge = on.max(0.6 * hot);
+            // the edge says where the keys will go: accent while recording, soft on hover
+            let edge = on_main.max(0.5 * hot);
             if edge > 0.01 {
                 painter.rect_stroke(
-                    rect,
+                    main.shrink(0.0),
                     panel_r(),
                     Stroke::new(3.0, pal().line.lerp_to_gamma(accent, edge)),
                     egui::StrokeKind::Inside,
                 );
             }
 
-            painter.text(
-                rect.min + Vec2::new(INSET, 16.0),
-                egui::Align2::LEFT_TOP,
-                title,
-                egui::FontId::new(15.0, fonts::semibold()),
-                pal().text,
-            );
-            painter.text(
-                rect.min + Vec2::new(INSET, 38.0),
-                egui::Align2::LEFT_TOP,
-                hint,
-                egui::FontId::proportional(12.5),
-                pal().muted,
-            );
-
-            // a small cross removes the second combination
-            let mut cleared = false;
-            if slot == Slot::KeyPieApp && key.is_some() && !recording {
-                let xr = egui::Rect::from_center_size(
-                    egui::pos2(rect.max.x - INSET - 6.0, rect.min.y + 26.0),
-                    Vec2::splat(28.0),
-                );
-                let xresp = ui
-                    .interact(xr, egui::Id::new("welcome_key_clear"), egui::Sense::click())
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .on_hover_text("Remove");
-                let c = if xresp.hovered() {
-                    pal().text
-                } else {
-                    pal().muted
-                };
-                fonts::paint_icon(&painter, xr.center(), symbols::X_CIRCLE, 18.0, c, false);
-                if xresp.clicked() {
-                    cleared = true;
-                    action = KeyAction::ClearApp;
-                }
-            }
-            if resp.clicked() && !cleared {
-                action = KeyAction::Record(slot);
-            }
-
-            // the keys, centered in the lower part of the box
-            let caps_rect = egui::Rect::from_min_max(
-                egui::pos2(rect.min.x + INSET, rect.min.y + 58.0),
-                egui::pos2(rect.max.x - INSET, rect.max.y - 10.0),
-            );
-            let view = if recording && live == 0 {
+            // --- the general combination, big, in the middle of the main part
+            let view = if rec_main && live == 0 {
                 KeyView::Waiting
             } else {
-                key_view(
-                    os,
-                    key.as_ref(),
-                    recording,
-                    if recording { live } else { 0 },
-                )
+                key_view(os, w.key.as_ref(), rec_main, if rec_main { live } else { 0 })
             };
+            let mid = main.center();
             match &view {
                 KeyView::Waiting => {
-                    let text = if recording {
-                        "Press your keys"
-                    } else if slot == Slot::KeyPieApp {
-                        "Click to add one"
+                    let (text, ink) = if rec_main {
+                        ("Press your keys", pal().text)
                     } else {
-                        "Click to set"
+                        ("Click here, then press your keys", pal().muted)
                     };
                     painter.text(
-                        caps_rect.center(),
+                        egui::pos2(mid.x, mid.y - 6.0),
                         egui::Align2::CENTER_CENTER,
                         text,
-                        egui::FontId::new(15.0, fonts::semibold()),
+                        egui::FontId::new(18.0 * k.sqrt(), fonts::semibold()),
+                        ink,
+                    );
+                    painter.text(
+                        egui::pos2(mid.x, mid.y + 18.0 * k.sqrt()),
+                        egui::Align2::CENTER_CENTER,
+                        if rec_main {
+                            "Esc cancels"
+                        } else {
+                            "For example Ctrl + Space"
+                        },
+                        egui::FontId::proportional(12.5),
                         pal().muted,
                     );
-                    if recording {
-                        // a quiet pulse says the box is listening
+                    if rec_main {
+                        // a quiet pulse says the stage is listening
                         let t = ctx.input(|i| i.time) as f32;
                         let a = 0.5 + 0.5 * (t * 3.0).sin();
                         painter.circle_filled(
-                            egui::pos2(caps_rect.center().x + 62.0, caps_rect.center().y),
-                            3.5,
+                            egui::pos2(mid.x, mid.y - 34.0 * k.sqrt()),
+                            4.0,
                             accent.gamma_multiply(0.35 + 0.65 * a),
                         );
                         ctx.request_repaint();
@@ -1192,58 +1254,359 @@ fn key_page(
                         .map(|m| (*m, false))
                         .chain(std::iter::once(("key", true)))
                         .collect();
-                    paint_caps(&painter, caps_rect, &names, candy(3));
+                    let r = egui::Rect::from_center_size(mid, Vec2::new(main.width(), CAP_H * k));
+                    paint_caps(&painter, r, &names, candy(3), k);
                     ctx.request_repaint();
                 }
                 KeyView::Set(keys) => {
                     let names: Vec<(&str, bool)> =
-                        keys.iter().map(|k| (k.as_str(), false)).collect();
-                    paint_caps(&painter, caps_rect, &names, tone);
+                        keys.iter().map(|c| (c.as_str(), false)).collect();
+                    let r = egui::Rect::from_center_size(
+                        egui::pos2(mid.x, mid.y - 8.0),
+                        Vec2::new(main.width(), CAP_H * k),
+                    );
+                    paint_caps(&painter, r, &names, candy(4), k);
+                    painter.text(
+                        egui::pos2(mid.x, r.max.y + 18.0),
+                        egui::Align2::CENTER_CENTER,
+                        "Click to change",
+                        egui::FontId::proportional(12.5),
+                        pal().muted,
+                    );
                 }
+            }
+
+            // --- the strip at the foot: the optional combination of the app in front
+            painter.line_segment(
+                [
+                    egui::pos2(foot.min.x + 22.0, foot.min.y),
+                    egui::pos2(foot.max.x - 22.0, foot.min.y),
+                ],
+                Stroke::new(1.0, pal().divider),
+            );
+            if on_app > 0.01 {
+                painter.rect_stroke(
+                    foot.shrink2(Vec2::new(0.0, 0.0)),
+                    panel_r(),
+                    Stroke::new(3.0, accent.gamma_multiply(on_app)),
+                    egui::StrokeKind::Inside,
+                );
+            }
+            let mut cleared = false;
+            let app_view = if rec_app && live == 0 {
+                KeyView::Waiting
+            } else {
+                key_view(
+                    os,
+                    w.key_app.as_ref(),
+                    rec_app,
+                    if rec_app { live } else { 0 },
+                )
+            };
+            let cy = foot.center().y;
+            match (&app_view, w.key_app.is_some() || rec_app) {
+                (_, false) | (KeyView::Waiting, _) => {
+                    let (text, ink) = if rec_app {
+                        ("Press the keys for the app in front", pal().text)
+                    } else {
+                        (
+                            "+  Add a shortcut for the app in front (optional)",
+                            if foot_resp.hovered() {
+                                pal().text
+                            } else {
+                                pal().muted
+                            },
+                        )
+                    };
+                    painter.text(
+                        egui::pos2(foot.center().x, cy),
+                        egui::Align2::CENTER_CENTER,
+                        text,
+                        egui::FontId::proportional(13.5),
+                        ink,
+                    );
+                }
+                (view, true) => {
+                    painter.text(
+                        egui::pos2(foot.min.x + 20.0, cy),
+                        egui::Align2::LEFT_CENTER,
+                        "App in front",
+                        egui::FontId::proportional(13.5),
+                        pal().muted,
+                    );
+                    let names: Vec<(&str, bool)> = match view {
+                        KeyView::Holding(mods) => mods
+                            .iter()
+                            .map(|m| (*m, false))
+                            .chain(std::iter::once(("key", true)))
+                            .collect(),
+                        KeyView::Set(keys) => keys.iter().map(|c| (c.as_str(), false)).collect(),
+                        KeyView::Waiting => Vec::new(),
+                    };
+                    let right = foot.max.x - 20.0 - if rec_app { 0.0 } else { 30.0 };
+                    let kk = 0.72;
+                    let width = caps_width(&painter, &names, kk);
+                    let r = egui::Rect::from_center_size(
+                        egui::pos2(right - width / 2.0, cy),
+                        Vec2::new(width, CAP_H * kk),
+                    );
+                    paint_caps(&painter, r, &names, candy(1), kk);
+                    if !rec_app {
+                        let xr = egui::Rect::from_center_size(
+                            egui::pos2(foot.max.x - 20.0 - 10.0, cy),
+                            Vec2::splat(28.0),
+                        );
+                        let xresp = ui
+                            .interact(xr, egui::Id::new("welcome_key_clear"), egui::Sense::click())
+                            .on_hover_cursor(egui::CursorIcon::PointingHand)
+                            .on_hover_text("Remove");
+                        let c = if xresp.hovered() {
+                            pal().text
+                        } else {
+                            pal().muted
+                        };
+                        fonts::paint_icon(&painter, xr.center(), symbols::X_CIRCLE, 18.0, c, false);
+                        if xresp.clicked() {
+                            cleared = true;
+                            action = KeyAction::ClearApp;
+                        }
+                    }
+                    if rec_app {
+                        ctx.request_repaint();
+                    }
+                }
+            }
+            if main_resp.clicked() {
+                action = KeyAction::Record(Slot::KeyPie);
+            } else if foot_resp.clicked() && !cleared {
+                action = KeyAction::Record(Slot::KeyPieApp);
+            }
+        } else {
+            // a flat gray placeholder: nothing to record
+            let resp = ui
+                .interact(stage, egui::Id::new("welcome_stage_off"), egui::Sense::click())
+                .on_hover_cursor(if keys_ok {
+                    egui::CursorIcon::PointingHand
+                } else {
+                    egui::CursorIcon::Default
+                });
+            painter.rect_filled(stage, panel_r(), pal().input);
+            painter.rect_stroke(
+                stage,
+                panel_r(),
+                Stroke::new(1.5, pal().border),
+                egui::StrokeKind::Inside,
+            );
+            let (title, sub) = if keys_ok {
+                (
+                    "Keyboard shortcut is off",
+                    "Turn on Keyboard below to open the pie with a key combination.",
+                )
+            } else {
+                (
+                    "Not available in a Wayland session",
+                    "The desktop does not let a program read keys. The mouse and the trackpad still work.",
+                )
+            };
+            painter.text(
+                egui::pos2(stage.center().x, stage.center().y - 10.0),
+                egui::Align2::CENTER_CENTER,
+                title,
+                egui::FontId::new(16.0, fonts::semibold()),
+                pal().muted,
+            );
+            painter.text(
+                egui::pos2(stage.center().x, stage.center().y + 14.0),
+                egui::Align2::CENTER_CENTER,
+                sub,
+                egui::FontId::proportional(13.0),
+                pal().muted.gamma_multiply(0.85),
+            );
+            if keys_ok && resp.clicked() {
+                action = KeyAction::ToggleKeys;
+            }
+        }
+        ui.add_space(gap);
+
+        // ------------------------------------------------------------ the three circles
+        let label_h = 18.0 + 14.0;
+        let (row, _) = ui.allocate_exact_size(
+            Vec2::new(ui.available_width(), dia + 10.0 + label_h),
+            egui::Sense::hover(),
+        );
+        let step = if roomy { 168.0 } else { 150.0 };
+        // (icon, title, tone, on, can be clicked, small print)
+        let circles = [
+            (
+                symbols::MOUSE_SIMPLE,
+                "Mouse",
+                candy(1),
+                true,
+                false,
+                "Always on",
+            ),
+            (
+                symbols::KEYBOARD,
+                "Keyboard",
+                candy(4),
+                showing,
+                keys_ok,
+                if !keys_ok {
+                    "Unavailable"
+                } else if w.laptop {
+                    "Recommended for laptops"
+                } else {
+                    ""
+                },
+            ),
+            (
+                symbols::LAPTOP,
+                "Trackpad",
+                candy(2),
+                w.use_touch,
+                true,
+                if w.laptop { "" } else { "No trackpad found" },
+            ),
+        ];
+        for (i, (icon, title, tone, ticked, clickable, small)) in circles.into_iter().enumerate() {
+            let cx = row.center().x + (i as f32 - 1.0) * step;
+            let hit = egui::Rect::from_min_size(
+                egui::pos2(cx - step / 2.0 + 6.0, row.min.y),
+                Vec2::new(step - 12.0, row.height()),
+            );
+            let resp = ui.interact(
+                hit,
+                egui::Id::new(("welcome_trigger", i)),
+                if clickable {
+                    egui::Sense::click()
+                } else {
+                    egui::Sense::hover()
+                },
+            );
+            let resp = if clickable {
+                resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+            } else {
+                resp.on_hover_text("The mouse button always opens the pie")
+            };
+            let on = ctx.animate_bool_with_time(egui::Id::new(("welcome_trigger_on", i)), ticked, 0.2);
+            let hover = ctx.animate_bool_with_time(
+                egui::Id::new(("welcome_trigger_hover", i)),
+                clickable && resp.hovered(),
+                0.15,
+            );
+            let c = egui::pos2(cx, row.min.y + dia / 2.0 - 2.0 * hover);
+            let r = dia / 2.0 + 2.0 * hover;
+            // gray while off, the color of the way while on
+            let usable = clickable || i == 0;
+            let fill = pal().idle.lerp_to_gamma(tone, on);
+            let ink = pal().muted.lerp_to_gamma(on_accent(tone), on);
+            if on > 0.01 {
+                // the hard shadow of a sticker, only on what is on
+                painter.circle_filled(
+                    c + Vec2::splat(HARD * on),
+                    r,
+                    pal().line.gamma_multiply(on),
+                );
+            }
+            painter.circle_filled(c, r, fill);
+            painter.circle_stroke(
+                c,
+                r - 0.75,
+                Stroke::new(
+                    1.0 + 1.5 * on,
+                    pal().border.lerp_to_gamma(pal().line, on),
+                ),
+            );
+            fonts::paint_icon(
+                &painter,
+                c,
+                icon,
+                dia * 0.40,
+                if usable { ink } else { pal().muted.gamma_multiply(0.6) },
+                true,
+            );
+            painter.text(
+                egui::pos2(cx, row.min.y + dia + 10.0 + 8.0),
+                egui::Align2::CENTER_CENTER,
+                title,
+                egui::FontId::new(14.0, fonts::semibold()),
+                pal().muted.lerp_to_gamma(pal().text, on),
+            );
+            if !small.is_empty() {
+                painter.text(
+                    egui::pos2(cx, row.min.y + dia + 10.0 + 26.0),
+                    egui::Align2::CENTER_CENTER,
+                    small,
+                    egui::FontId::proportional(11.5),
+                    if small.starts_with("Rec") {
+                        pal().text.gamma_multiply(0.8)
+                    } else {
+                        pal().muted
+                    },
+                );
+            }
+            if clickable && resp.clicked() {
+                action = match i {
+                    1 => KeyAction::ToggleKeys,
+                    _ => KeyAction::ToggleTouch,
+                };
             }
         }
 
+        // ------------------------------------------------------------ one line of small print
         let msg = if rec.is_some() {
-            "Press the keys you want. Esc cancels."
+            Some("Press the keys you want. Esc cancels.")
         } else if w.key_dup {
-            "That one already opens your general pie."
+            Some("That one already opens your general pie.")
         } else if w.key_hint {
-            "Add Ctrl, Alt, Shift or Cmd: a key alone blocks typing."
-        } else if w.key.is_none() {
-            "Click the first box to continue."
-        } else if w.key_app.is_some() {
-            "Click a box to change it. The cross removes the second one."
+            Some("Add Ctrl, Alt, Shift or Cmd: a key alone blocks typing.")
+        } else if showing && w.key.is_none() {
+            Some("Click the panel to continue, or turn Keyboard off.")
+        } else if w.use_touch {
+            Some(touch_note(os))
+        } else if !showing && w.laptop {
+            Some("A laptop needs a way to open the pie: turn on Keyboard or Trackpad.")
         } else {
-            "Click a box, then press your keys."
+            None
         };
-        muted(ui, msg);
+        if let Some(msg) = msg {
+            ui.add_space(8.0);
+            muted(ui, msg);
+        }
     });
     action
 }
 
-/// Draws `caps` in a row, centered in `rect`, with a small gap between them.
-fn paint_caps(painter: &egui::Painter, rect: egui::Rect, caps: &[(&str, bool)], tone: Color32) {
-    const H: f32 = CAP_H;
-    const GAP_CAP: f32 = 8.0;
-    // measure first, so the row is centered
-    let widths: Vec<f32> = caps
-        .iter()
+/// Draws `caps` in a row, centered in `rect`, with a small gap between them. `k` scales the caps
+/// (see [`keycap`]).
+fn paint_caps(
+    painter: &egui::Painter,
+    rect: egui::Rect,
+    caps: &[(&str, bool)],
+    tone: Color32,
+    k: f32,
+) {
+    let total = caps_width(painter, caps, k);
+    let mut x = rect.center().x - total / 2.0;
+    let y = rect.center().y - CAP_H * k / 2.0;
+    for (text, ghost) in caps {
+        x += keycap(painter, egui::pos2(x, y), text, tone, *ghost, k) + 8.0 * k;
+    }
+}
+
+/// How wide [`paint_caps`] draws `caps`.
+fn caps_width(painter: &egui::Painter, caps: &[(&str, bool)], k: f32) -> f32 {
+    caps.iter()
         .map(|(t, _)| {
             let g = painter.layout_no_wrap(
                 (*t).to_owned(),
-                egui::FontId::new(CAP_FONT, fonts::semibold()),
+                egui::FontId::new(CAP_FONT * k, fonts::semibold()),
                 pal().text,
             );
-            (g.size().x + 28.0).max(H)
+            (g.size().x + 28.0 * k).max(CAP_H * k)
         })
-        .collect();
-    let total: f32 = widths.iter().sum::<f32>() + GAP_CAP * (caps.len().saturating_sub(1)) as f32;
-    let mut x = rect.center().x - total / 2.0;
-    let y = rect.center().y - H / 2.0;
-    for ((text, ghost), w) in caps.iter().zip(widths) {
-        keycap(painter, egui::pos2(x, y), text, tone, *ghost);
-        x += w + GAP_CAP;
-    }
+        .sum::<f32>()
+        + 8.0 * k * caps.len().saturating_sub(1) as f32
 }
 
 /// The free area of `ui` cut in two side by side: the left one `left_frac` of the width, a gap of
@@ -1433,8 +1796,33 @@ fn setup_page(ui: &mut egui::Ui, accent: Color32, os: Os) {
 }
 
 /// Page 3: a check, "You're all set", one line on how to use the pie and the launch-at-login box.
+/// The sentence under "You're all set": the ways the pie opens now, from what page 3 chose. The
+/// mouse is always there; a combination and the trackpad hold are named only when they are on.
+pub fn ready_lead(os: Os, keys: Option<&crate::keys::Shortcut>, touch: bool) -> String {
+    let mut parts: Vec<String> = Vec::new();
+    if let Some(sc) = keys {
+        parts.push(format!("press {}", sc.label_for(os)));
+    }
+    parts.push("hold the middle mouse button".to_owned());
+    if touch {
+        parts.push("touch and hold the trackpad".to_owned());
+    }
+    let joined = match parts.as_slice() {
+        [one] => one.clone(),
+        [a, b] => format!("{a} or {b}"),
+        [init @ .., last] => format!("{}, or {last}", init.join(", ")),
+        [] => String::new(),
+    };
+    let mut chars = joined.chars();
+    let first = chars.next().map(|c| c.to_uppercase().collect::<String>());
+    format!(
+        "{}{} to open your pie.",
+        first.unwrap_or_default(),
+        chars.as_str()
+    )
+}
+
 fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
-    const RADIUS: f32 = 18.0;
     const TOGGLE_W: f32 = 460.0;
     let area = ui.available_rect_before_wrap();
     let painter = ui.painter().clone();
@@ -1445,24 +1833,31 @@ fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
         egui::FontId::new(30.0, fonts::semibold()),
         pal().text,
     );
-    let lead = painter.layout(
-        "Hold the middle mouse button, or touch and hold the trackpad, to open your pie."
-            .to_owned(),
-        egui::FontId::proportional(14.0),
-        pal().muted,
-        (area.width() - 2.0 * PAD).clamp(160.0, 440.0),
+    let keys = if w.use_keys && key_required() {
+        w.key
+    } else {
+        None
+    };
+    // centered under the title, and wide enough that a line is not left with one word
+    let mut lead_job = egui::text::LayoutJob::single_section(
+        ready_lead(os, keys.as_ref(), w.use_touch),
+        egui::TextFormat::simple(egui::FontId::proportional(14.0), pal().muted),
     );
-    // the block: check, title, line, toggle (about 64 points high), centered in the page
-    let gaps = [14.0, 6.0, 22.0];
-    let toggle_h = 64.0 * 2.0;
-    let block =
-        2.0 * RADIUS + gaps[0] + title.size().y + gaps[1] + lead.size().y + gaps[2] + toggle_h;
+    lead_job.halign = egui::Align::Center;
+    lead_job.wrap.max_width = (area.width() - 2.0 * PAD).clamp(160.0, 560.0);
+    let lead = painter.layout_job(lead_job);
+    // the block: mascot, title, line, toggles (about 64 points high each), centered in the page
+    let gaps = [8.0, 6.0, 22.0];
+    // what the panel of the two toggles measures (its rows and its own padding)
+    let toggle_h = 178.0;
+    let rest = title.size().y + gaps[1] + lead.size().y + gaps[2] + toggle_h;
+    // the mascot takes what the page can spare, never more than READY_MASCOT_MAX, never less than 64
+    let side = (area.height() - rest - gaps[0] - 2.0 * GAP).clamp(64.0, READY_MASCOT_MAX);
+    let block = side + gaps[0] + rest;
     let mut y = (area.center().y - block / 2.0).round().max(area.min.y);
 
-    let c = egui::pos2(cx, y + RADIUS);
-    sticker_disc(&painter, c, RADIUS - 2.0, accent, 3.0);
-    fonts::paint_icon(&painter, c, symbols::CHECK, 22.0, on_accent(accent), false);
-    y += 2.0 * RADIUS + gaps[0];
+    ready_mascot(&painter, egui::pos2(cx, y + side / 2.0), side);
+    y += side + gaps[0];
 
     let title_h = title.size().y;
     painter.galley(
@@ -1473,7 +1868,7 @@ fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
     y += title_h + gaps[1];
     let lead_h = lead.size().y;
     painter.galley(
-        egui::pos2(cx - lead.size().x / 2.0, y).round(),
+        egui::pos2(cx - lead.rect.center().x, y).round(),
         lead,
         Color32::PLACEHOLDER,
     );
@@ -1483,7 +1878,7 @@ fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
     ui.scope_builder(
         egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(
             egui::pos2(cx - width / 2.0, y.round()),
-            Vec2::new(width, toggle_h + 8.0),
+            Vec2::new(width, toggle_h),
         )),
         |ui| {
             panel(ui, "", |ui| {
@@ -1504,20 +1899,46 @@ fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
             });
         },
     );
+}
 
-    // the mascot celebrates in the free margin at the right of the toggles: only when that margin is
-    // wide enough for it to breathe, so a small card (or a long translation) never gets it on top
-    // of the text
-    let margin = (area.width() - width) / 2.0;
-    if margin >= READY_MASCOT_MIN_MARGIN {
-        let side = (margin - 2.0 * GAP).min(READY_MASCOT_MAX);
-        let bottom = (y + toggle_h + 8.0).min(area.max.y);
-        let rect = egui::Rect::from_min_size(
-            egui::pos2(area.max.x - margin + GAP, bottom - side),
-            Vec2::splat(side),
-        );
-        mascot::paint(&painter, Pose::Celebrate, rect, Style::Full);
-    }
+/// The celebrating octopus of the last page, centered on `center`, `side` points wide. It **pops in**
+/// when the page arrives (a short overshoot, like a sticker slapped on), then **floats**: a slow rise
+/// and fall with a soft shadow on the ground that shrinks as it rises. Coming back to the page plays
+/// the pop-in again.
+fn ready_mascot(painter: &egui::Painter, center: egui::Pos2, side: f32) {
+    let ctx = painter.ctx();
+    let now = ctx.input(|i| i.time);
+    let id = egui::Id::new("welcome_ready_mascot");
+    // (when this visit began, when it was last drawn): a gap means the person left and came back
+    let (t0, _) = ctx.data_mut(|d| {
+        let slot = d.get_temp_mut_or_insert_with(id, || (now, now));
+        if now - slot.1 > 0.3 {
+            slot.0 = now;
+        }
+        slot.1 = now;
+        *slot
+    });
+    let t = (((now - t0) / 0.6) as f32).clamp(0.0, 1.0);
+    // ease-out-back: overshoots a little, then settles
+    let (c1, c3) = (1.70158_f32, 2.70158_f32);
+    let pop = 1.0 + c3 * (t - 1.0).powi(3) + c1 * (t - 1.0).powi(2);
+    let float = ((now as f32) * 2.0).sin(); // -1..1, about one rise and fall every 3 seconds
+    let lift = float * side * 0.035;
+    // the shadow on the ground
+    let ground = egui::pos2(center.x, center.y + side * 0.5 + 4.0);
+    let squash = 1.0 - 0.12 * (float * 0.5 + 0.5);
+    painter.add(egui::epaint::EllipseShape::filled(
+        ground,
+        Vec2::new(side * 0.30 * squash * pop, side * 0.035),
+        Color32::from_black_alpha(if pal().dark { 90 } else { 40 }),
+    ));
+    let rect = egui::Rect::from_center_size(
+        egui::pos2(center.x, center.y - lift),
+        Vec2::splat(side * pop.max(0.01)),
+    );
+    mascot::paint(painter, Pose::Celebrate, rect, Style::Full);
+    // the float never stops while the page is open: a gentle frame rate is enough
+    ctx.request_repaint_after(std::time::Duration::from_millis(33));
 }
 
 #[cfg(test)]
@@ -1607,11 +2028,27 @@ mod tests {
             }
             1 => setup_page(ui, accent, os),
             2 => persona_page(ui, w, accent),
-            KEY_PAGE => {
-                key_page(ui, w, accent, os, None, 0);
+            TRIGGER_PAGE => {
+                trigger_page(ui, w, accent, os, None, 0);
             }
             _ => ready_page(ui, w, accent, os),
         }
+    }
+
+    /// Every state the pages have to draw in: what is picked on page 2 and what is ticked on page 3
+    /// (keyboard, trackpad, a trackpad was found), with and without a combination set.
+    fn trigger_states() -> Vec<(Vec<Persona>, (bool, bool, bool))> {
+        let mut out = Vec::new();
+        for picks in [Vec::new(), Persona::ALL.to_vec()] {
+            for use_keys in [false, true] {
+                for use_touch in [false, true] {
+                    for laptop in [false, true] {
+                        out.push((picks.clone(), (use_keys, use_touch, laptop)));
+                    }
+                }
+            }
+        }
+        out
     }
 
     /// Draws every page for a few frames in a headless egui context: a smoke test for layout
@@ -1622,8 +2059,11 @@ mod tests {
         crate::ui::fonts::install(&ctx);
         let accent = egui::Color32::from_rgb(64, 156, 255);
         let mut w = Welcome::new(false);
-        for picks in [Vec::new(), Persona::ALL.to_vec()] {
+        for (picks, (use_keys, use_touch, laptop)) in trigger_states() {
             w.picks = picks;
+            w.use_keys = use_keys;
+            w.use_touch = use_touch;
+            w.laptop = laptop;
             for page in 0..PAGES {
                 for _ in 0..3 {
                     let input = egui::RawInput {
@@ -1659,10 +2099,22 @@ mod tests {
         crate::ui::fonts::install(&ctx);
         let accent = egui::Color32::from_rgb(90, 120, 94);
         let mut w = Welcome::new(false);
+        // the longest combination the page has to hold: four modifiers and a key
+        w.key = Some(crate::keys::Shortcut::new(
+            crate::keys::key::SPACE,
+            crate::keys::MOD_CTRL
+                | crate::keys::MOD_ALT
+                | crate::keys::MOD_SHIFT
+                | crate::keys::MOD_CMD,
+        ));
+        w.key_app = w.key;
 
         for os in [Os::Mac, Os::Windows, Os::Linux] {
-            for picks in [Vec::new(), Persona::ALL.to_vec()] {
+            for (picks, (use_keys, use_touch, laptop)) in trigger_states() {
                 w.picks = picks;
+                w.use_keys = use_keys;
+                w.use_touch = use_touch;
+                w.laptop = laptop;
                 for card in [WELCOME_SIZE, WELCOME_MIN] {
                     let body = body_size(card);
                     for page in 0..PAGES {
@@ -1726,19 +2178,118 @@ mod tests {
     }
 
     #[test]
-    fn the_key_page_cannot_be_passed_without_a_combination() {
+    fn the_trigger_page_needs_a_combination_only_while_keyboard_is_ticked() {
         use crate::keys::{MOD_CTRL, Shortcut, key};
         let mut w = Welcome::new(false);
         w.key = None;
         assert!(w.can_continue(0) && w.can_continue(1) && w.can_continue(2));
+        // nothing ticked: the page can be passed
+        w.use_keys = false;
+        assert!(w.can_continue(TRIGGER_PAGE));
+        // ticked with nothing set: required, except where the keyboard trigger cannot work
+        w.use_keys = true;
         assert_eq!(
-            w.can_continue(KEY_PAGE),
+            w.can_continue(TRIGGER_PAGE),
             !key_required(),
-            "required, except where the keyboard trigger cannot work"
+            "required while ticked, except where the keyboard trigger cannot work"
         );
         assert!(w.set_key(Shortcut::new(key::SPACE, MOD_CTRL)));
-        assert!(w.can_continue(KEY_PAGE));
+        assert!(w.can_continue(TRIGGER_PAGE));
         assert!(!w.key_hint);
+        // unticking lets a person without a combination go on
+        w.key = None;
+        w.use_keys = false;
+        assert!(w.can_continue(TRIGGER_PAGE));
+    }
+
+    #[test]
+    fn a_laptop_is_offered_the_keyboard_first_and_a_desktop_is_not() {
+        // a laptop with nothing chosen yet: the keyboard is on (where it can work)
+        assert!(default_use_keys(true, false, false, true));
+        // no trackpad found: nothing is ticked for the person
+        assert!(!default_use_keys(false, false, false, true));
+        // a combination that is already set stays
+        assert!(default_use_keys(false, true, false, true));
+        // someone who already chose the trackpad hold is not pushed to the keyboard
+        assert!(!default_use_keys(true, false, true, true));
+        // never where the keyboard trigger cannot work (Wayland)
+        assert!(!default_use_keys(true, true, false, false));
+    }
+
+    #[test]
+    fn the_trackpad_hold_starts_off_for_a_new_install() {
+        assert!(!crate::config::Config::default().touch_trigger);
+        let mut c = crate::config::Config::default();
+        let mut w = Welcome::new(false);
+        w.use_touch = false;
+        w.apply_to(&mut c);
+        assert!(!c.touch_trigger, "unticked stays off");
+        w.use_touch = true;
+        w.apply_to(&mut c);
+        assert!(c.touch_trigger, "ticked on the page turns it on, with Done");
+        w.use_touch = false;
+        w.apply_to(&mut c);
+        assert!(!c.touch_trigger, "and unticking turns it off again");
+    }
+
+    #[test]
+    fn done_writes_the_choices_of_the_trigger_page_into_the_config() {
+        use crate::keys::{MOD_CTRL, MOD_SHIFT, Shortcut, key};
+        if !key_required() {
+            return; // a Wayland session leaves the keyboard trigger alone
+        }
+        let general = Shortcut::new(key::SPACE, MOD_CTRL);
+        let app = Shortcut::new(key::SPACE, MOD_CTRL | MOD_SHIFT);
+        let mut c = crate::config::Config::default();
+        let mut w = Welcome::new(false);
+        w.use_keys = true;
+        w.key = Some(general);
+        w.key_app = Some(app);
+        w.apply_to(&mut c);
+        assert_eq!(c.key_trigger, Some(general));
+        assert_eq!(c.key_trigger_app, Some(app));
+        // the second one is never the same as the first
+        w.key_app = Some(general);
+        w.apply_to(&mut c);
+        assert_eq!(c.key_trigger_app, None);
+        // unticking the card takes both away
+        w.key_app = Some(app);
+        w.apply_to(&mut c);
+        w.use_keys = false;
+        w.apply_to(&mut c);
+        assert_eq!((c.key_trigger, c.key_trigger_app), (None, None));
+    }
+
+    #[test]
+    fn the_last_page_names_the_ways_that_are_on() {
+        use crate::keys::{MOD_CTRL, Shortcut, key};
+        let sc = Shortcut::new(key::SPACE, MOD_CTRL);
+        assert_eq!(
+            ready_lead(Os::Windows, None, false),
+            "Hold the middle mouse button to open your pie."
+        );
+        assert_eq!(
+            ready_lead(Os::Windows, None, true),
+            "Hold the middle mouse button or touch and hold the trackpad to open your pie."
+        );
+        assert_eq!(
+            ready_lead(Os::Windows, Some(&sc), false),
+            "Press Ctrl + Space or hold the middle mouse button to open your pie."
+        );
+        assert_eq!(
+            ready_lead(Os::Windows, Some(&sc), true),
+            "Press Ctrl + Space, hold the middle mouse button, or touch and hold the trackpad to open your pie."
+        );
+    }
+
+    #[test]
+    fn the_small_print_of_the_trigger_page_is_short() {
+        for os in [Os::Mac, Os::Windows, Os::Linux] {
+            // one line under the circles of the smallest card
+            assert!(touch_note(os).len() < 130, "{os:?}");
+            // the trackpad is never promised as on
+            assert!(!touch_note(os).to_lowercase().contains("on by default"));
+        }
     }
 
     #[test]
@@ -1766,7 +2317,7 @@ mod tests {
     }
 
     #[test]
-    fn the_key_page_shows_what_is_pressed_as_it_is_pressed() {
+    fn the_trigger_page_shows_what_is_pressed_as_it_is_pressed() {
         use crate::keys::{MOD_CTRL, MOD_SHIFT, Shortcut, key};
         let set = Shortcut::new(key::SPACE, MOD_CTRL);
         // nothing yet
@@ -1799,10 +2350,11 @@ mod tests {
         let mut w = Welcome::new(false);
         w.key = None;
         w.key_app = None;
-        assert!(w.can_continue(KEY_PAGE) == !key_required());
+        w.use_keys = true;
+        assert!(w.can_continue(TRIGGER_PAGE) == !key_required());
         assert!(w.set_key(Shortcut::new(key::SPACE, MOD_CTRL)));
         // optional: the page can be passed without it
-        assert!(w.key_app.is_none() && w.can_continue(KEY_PAGE));
+        assert!(w.key_app.is_none() && w.can_continue(TRIGGER_PAGE));
         assert!(w.set_app_key(Shortcut::new(key::SPACE, MOD_CTRL | MOD_SHIFT)));
         assert!(w.key_app.is_some());
         // the general one already has this: not kept, and the page says so

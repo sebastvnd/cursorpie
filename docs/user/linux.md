@@ -72,7 +72,10 @@ so the gesture works over those only. Use it for bug reports, not daily use.
 
 - **No tray icon yet.** Pause and Quit are in **Settings > General**; Settings opens by holding the trigger in the middle
   of the pie. The welcome window appears only on the first start.
-- **Trackpad hold** reads the touchpad from `/dev/input`: your user must be in the `input` group
+- **Keyboard shortcut** works on X11 (the combination is grabbed from the desktop, so one that another program already
+  holds cannot be used). A Wayland session does not let a program read keys while another app has the focus, so there
+  the welcome guide and Settings say it is not available: use the mouse trigger or the trackpad hold. See [Keyboard shortcut](keyboard.md).
+- **Trackpad hold** (off until you turn it on) reads the touchpad from `/dev/input`: your user must be in the `input` group
   (`sudo usermod -aG input $USER`, then log out and in), or on Wayland have the udev rule. If nothing happens, run
   `cursorpie --touchpad-debug` in a terminal. See [Trackpad hold](trackpad.md#on-linux-x11-and-wayland).
 - **App icons** come from the `Icon=` of the app's desktop entry. A PNG is read directly; an SVG-only icon needs

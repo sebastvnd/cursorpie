@@ -8,7 +8,8 @@ Everything about installing and using CursorPie. Developers: see the [developer 
 | [Install](install.md)                                 | Packages and building for macOS, Windows and Linux; permissions                                    |
 | [Using the pie](using-the-pie.md)                     | The gesture, slices, actions, icons, the default setup                                             |
 | [Profiles and mouse buttons](profiles-and-buttons.md) | Per-app profiles, side buttons, extra mouse buttons                                                |
-| [Trackpad hold](trackpad.md)                          | Opening the pie with a trackpad on macOS, Windows and Linux                                        |
+| [Keyboard shortcut](keyboard.md)                      | Opening the pie with a key combination, the three modes, where it works                            |
+| [Trackpad hold](trackpad.md)                          | Opening the pie with a trackpad on macOS, Windows and Linux (off until you turn it on)             |
 | [Intelligent pie](intelligent-pie.md)                 | The pie and slices that learn from what you use and suggest it                                     |
 | [Flows](flows.md)                                     | Chains of steps drawn in the node editor                                                           |
 | [Settings and backups](settings.md)                   | Every Settings tab, undo, backups, sharing, memory use                                             |

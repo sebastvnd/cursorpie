@@ -15,8 +15,6 @@ Where you build menus, tune the gestures and keep your configuration safe.
 
 ## Opening, saving and quitting
 
-<img src="../gifs/10-settings-editor.gif" width="720" alt="Settings editor">
-
 Open Settings from the menu bar or tray icon (macOS and Windows), or by holding the trigger in the center of the pie
 (the only way on Linux, which has no tray icon yet).
 
@@ -69,7 +67,7 @@ The quick actions depend on the system:
 
 The knobs, grouped:
 
-- **Trigger and timing:** trigger button, hold times for the pie and for Settings, pie size, accent color. **Look & feel** also has the **theme** of Settings (see [Themes](themes.md)).
+- **Trigger and timing:** trigger button, hold times for the pie and for Settings, pie size, accent color. **Input** also has the other ways to open the pie, both off until you set them: **Keyboard** (a key combination, see [Keyboard shortcut](keyboard.md)) and **Trackpad** (a hold, see [Trackpad hold](trackpad.md)). **Look & feel** also has the **theme** of Settings (see [Themes](themes.md)).
 - **Look:** **Appearance** (System, Light or Dark, for Settings and the pie) and **Pie material** (*Solid*, *Glass* or *Gen Z*;
   Glass has sliders for Clearness, Frost and Shine and a switch, *Liquid optics*, that draws it with the bevel and moving
   light of rust-glass (needs a GPU; the small pies that show the materials stay painted); Gen Z is the look of the website: thick outlines and hard shadows).
@@ -86,7 +84,7 @@ The knobs, grouped:
   How it works: [Other desktops](../developer/OTHER_DESKTOPS.md).
 - **Side buttons:** default pie, pick-to-follow, forget on app switch, right-click switching, ring colors, preview time.
 - **Other:** instant flick, hover sound, the slice name in a pill, app icon in the pie center (glyph or color, and its
-  shadow), launch at login, **Trackpad** (see [Trackpad hold](trackpad.md)), **Browser extension** and **Memory** (free
+  shadow), launch at login, **Browser extension** and **Memory** (free
   caches after an idle time, on by default, 60 s).
 
 ## General tab
@@ -143,8 +141,6 @@ temporary one, so a crash or a full disk cannot leave half a file. Where the fil
 [Configuration](configuration.md#where-the-file-lives).
 
 ## Sharing a profile
-
-<img src="../gifs/11-themes-and-share.gif" width="720" alt="Themes and profile export">
 
 **Menu > Share** moves one profile between computers, with its icons, so it looks the same on arrival.
 

@@ -1,12 +1,10 @@
 # Trackpad hold (macOS, Windows and Linux)
 
-On a Mac a trackpad, on Windows a **precision touchpad** and on Linux a touchpad can do what the middle button does. It is **switched on by itself, once, when CursorPie finds a trackpad** (at any start, not only the first one; a hold you turn off afterwards stays off). Without a trackpad it is off: turn on *Open the pie with a
-trackpad hold* in **Settings > Behavior > Trackpad** (and press Save). A mouse keeps working exactly as before, and
+On a Mac a trackpad, on Windows a **precision touchpad** and on Linux a touchpad can do what the middle button does. It is **off by default and never switched on for you**: a finger resting on a trackpad is common, and many laptop users prefer a [key combination](keyboard.md), which needs no hold. To use it, tick **Trackpad** on page 3 of the welcome guide, or turn on *Open the pie with a
+trackpad hold* in **Settings > Behavior > Trackpad** (and press Save). *Scan for trackpad* in the same panel counts the trackpads without starting anything, and switches the hold on when it finds one. A mouse keeps working exactly as before, and
 a mouse and a trackpad can be used in any order, with the same pie, hold time, double-click speed and profiles.
 
 ## The gesture
-
-<img src="../gifs/08-trackpad.gif" width="720" alt="Touch and hold on a trackpad">
 
 | You do this | With a mouse | With a trackpad |
 |---|---|---|

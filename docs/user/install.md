@@ -3,8 +3,6 @@
 CursorPie runs on macOS, Windows and Linux. Install a ready-made package from the latest
 [GitHub Release](https://github.com/sebastvnd/cursorpie/releases/latest), or build from source.
 
-<img src="../gifs/13-platforms.gif" width="720" alt="macOS, Windows, Linux">
-
 ## Contents
 
 - [Choose a package](#choose-a-package)
@@ -235,15 +233,25 @@ There is no tray icon on Linux yet: Pause and Quit are in **Settings > General**
 On every system a short welcome window opens the first time. After a first page with the logo and **Get started**, it
 shows the one thing to do next (macOS: allow Accessibility, with a live status; Windows: where the tray icon is; Linux:
 that there is no tray icon, and on Wayland the udev rule steps with a live status), asks what you do most (it shapes your
-first pie) and ends with a **Launch at login** box. Skip it with **Skip** or `Esc`.
+first pie), asks **how you want to open the pie** and ends with a **Launch at login** box. Skip it with **Skip** or `Esc`.
+
+The question about opening the pie shows a large panel to record a **keyboard shortcut** and, under it, three circles: the
+**mouse** (the middle button, always on), the **keyboard** and the **trackpad hold**. A circle that is off is gray; one that
+is on is colored. On a laptop the keyboard is on already and says *Recommended for laptops*, because many laptop users
+prefer a key combination to a hold on the trackpad; click its circle to turn it off. The trackpad hold is off until you
+turn it on. With the keyboard on, click the panel and press the keys (for example Ctrl + Space) before you can go on. A
+Wayland session cannot read keys, so there the keyboard says it is not available. Nothing is saved unless you finish with **Done**.
 **Welcome guide...** in the menu bar or tray menu shows it again (Linux has no tray icon, so there the window appears only
 on the first start). The empty file `welcome_shown` next to `config.json` records that it was shown; delete it to see the
 window at the next start.
 
-## Trackpad hold (optional)
+## Keyboard shortcut and trackpad hold (optional)
 
-Touching and holding a trackpad can open the pie instead of the middle button. It is off by default: turn on *Open the pie
-with a trackpad hold* in **Settings > Behavior > Trackpad** and press Save.
+A key combination can open the pie instead of the middle button, on macOS, Windows and Linux X11 (not in a Wayland session).
+Set it on page 3 of the welcome guide or in **Settings > Behavior > Input > Keyboard**. See [Keyboard shortcut](keyboard.md).
+
+Touching and holding a trackpad can open the pie too. It is off by default: tick **Trackpad** in the welcome guide, or turn on
+*Open the pie with a trackpad hold* in **Settings > Behavior > Trackpad** and press Save.
 
 - **macOS:** any trackpad; needs the same Accessibility permission as the mouse.
 - **Windows:** needs a *precision* touchpad (most laptops since Windows 10). No permission needed.

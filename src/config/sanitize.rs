@@ -266,10 +266,17 @@ mod tests {
     }
 
     #[test]
-    fn the_pie_is_a_circle_by_default_and_the_shape_is_clamped() {
-        let old = parse(r#"{"version":2}"#);
-        assert!(!old.pie_custom_shape);
-        assert!(old.outline().is_circle());
+    fn the_pie_is_a_rounded_octagon_by_default_and_the_shape_is_clamped() {
+        let fresh = parse(r#"{"version":2}"#);
+        assert!(fresh.pie_custom_shape);
+        assert!(!fresh.outline().is_circle());
+        assert_eq!(
+            (fresh.pie_sides, fresh.pie_round, fresh.pie_turn),
+            (8, 55, 240)
+        );
+        // a saved choice of the circle is kept
+        let circle = parse(r#"{"version":2,"pie_custom_shape":false}"#);
+        assert!(circle.outline().is_circle());
         let wild = parse(
             r#"{"version":2,"pie_custom_shape":true,"pie_sides":1,"pie_round":250,"pie_turn":9000}"#,
         );

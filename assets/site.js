@@ -12,15 +12,12 @@
         root.dataset.motion === "full"
             ? false
             : window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const finePointer = window.matchMedia(
-        "(hover: hover) and (pointer: fine)",
-    ).matches;
 
     // ---------------------------------------------------------------
     // Theme
     // ---------------------------------------------------------------
     const themeStorageKey = "cursorpie-theme";
-    const THEME_COLOR = { light: "#fff8ec", dark: "#100f14" };
+    const THEME_COLOR = { light: "#ffffff", dark: "#000000" };
 
     function readSavedTheme() {
         try {
@@ -139,10 +136,8 @@
     if (deviceCopy) {
         deviceCopy.textContent =
             detectedOS === "mobile"
-                ? "CursorPie is made for desktop computers. Open this page on Windows, macOS or Linux to download it."
-                : "We spotted " +
-                  platformNames[detectedOS] +
-                  " and highlighted that build. Pick another if it is not yours.";
+                ? "CursorPie is for desktop. Open this page on Windows, macOS or Linux."
+                : "Recommended for " + platformNames[detectedOS] + ".";
     }
 
     const heroDownload = $("#hero-download");
@@ -165,37 +160,8 @@
     }
 
     // ---------------------------------------------------------------
-    // Page chrome: scroll progress, mobile menu, nav scrollspy, glow
+    // Page chrome: mobile menu, nav scrollspy
     // ---------------------------------------------------------------
-    const progress = $("#progress");
-    let ticking = false;
-    function onScroll() {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(() => {
-            const max =
-                document.documentElement.scrollHeight - window.innerHeight;
-            if (progress)
-                progress.style.transform =
-                    "scaleX(" +
-                    (max > 0 ? Math.min(1, window.scrollY / max) : 0) +
-                    ")";
-            if (!reduceMotion)
-                $$("[data-parallax]").forEach((el) => {
-                    el.style.transform =
-                        "translate3d(0," +
-                        (
-                            window.scrollY * parseFloat(el.dataset.parallax)
-                        ).toFixed(1) +
-                        "px,0)";
-                });
-            ticking = false;
-        });
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
-
     const topbar = $("#topbar");
     const menuBtn = $("#menu-btn");
     function setMenu(open) {
@@ -209,89 +175,7 @@
             setMenu(menuBtn.getAttribute("aria-expanded") !== "true"),
         );
 
-    const glow = $("#cursor-glow");
-    if (glow && finePointer) {
-        let gx = 0,
-            gy = 0,
-            pending = false;
-        window.addEventListener(
-            "pointermove",
-            (e) => {
-                gx = e.clientX;
-                gy = e.clientY;
-                glow.classList.add("on");
-                if (pending) return;
-                pending = true;
-                requestAnimationFrame(() => {
-                    glow.style.transform =
-                        "translate3d(" + gx + "px," + gy + "px,0)";
-                    pending = false;
-                });
-            },
-            { passive: true },
-        );
-        // 'pointerleave' does not fire on document in every engine, so also listen to mouse events.
-        const glowOff = () => glow.classList.remove("on");
-        document.documentElement.addEventListener("mouseleave", glowOff);
-        document.addEventListener("mouseout", (e) => {
-            if (!e.relatedTarget) glowOff();
-        });
-        window.addEventListener("blur", glowOff);
-    }
-
-    // Magnetic buttons and tilting cards (fine pointers only)
-    if (finePointer && !reduceMotion) {
-        $$("[data-magnetic]").forEach((el) => {
-            el.addEventListener("pointermove", (e) => {
-                const r = el.getBoundingClientRect();
-                el.style.translate =
-                    ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) +
-                    "px " +
-                    ((e.clientY - r.top - r.height / 2) * 0.28).toFixed(1) +
-                    "px";
-            });
-            el.addEventListener("pointerleave", () => {
-                el.style.translate = "";
-            });
-        });
-        $$("[data-tilt]").forEach((el) => {
-            const max = el.classList.contains("demo-card") ? 5 : 4;
-            el.addEventListener("pointermove", (e) => {
-                if (e.pointerType !== "mouse" || e.buttons) return;
-                const r = el.getBoundingClientRect();
-                const px = (e.clientX - r.left) / r.width - 0.5;
-                const py = (e.clientY - r.top) / r.height - 0.5;
-                el.style.transform =
-                    "perspective(900px) rotateX(" +
-                    (-py * max).toFixed(2) +
-                    "deg) rotateY(" +
-                    (px * max).toFixed(2) +
-                    "deg) translateZ(0)";
-            });
-            el.addEventListener("pointerleave", () => {
-                el.style.transform = "";
-            });
-        });
-    }
-
-    // Reveal on scroll + count-up numbers
-    function countUp(el) {
-        const target = parseFloat(el.dataset.count);
-        const suffix = el.dataset.suffix || "";
-        if (reduceMotion || !isFinite(target) || target === 0) {
-            el.textContent = (isFinite(target) ? target : "") + suffix;
-            return;
-        }
-        const start = performance.now();
-        const dur = 1100;
-        (function tick(now) {
-            const t = Math.min(1, (now - start) / dur);
-            el.textContent =
-                Math.round(target * (1 - Math.pow(1 - t, 3))) + suffix;
-            if (t < 1) requestAnimationFrame(tick);
-        })(start);
-    }
-
+    // Reveal on scroll
     if ("IntersectionObserver" in window) {
         const revealObserver = new IntersectionObserver(
             (entries) => {
@@ -300,7 +184,6 @@
                     const el = entry.target;
                     el.classList.add("in");
                     setTimeout(() => el.classList.add("done"), 1000);
-                    $$("[data-count]", el).forEach(countUp);
                     revealObserver.unobserve(el);
                 });
             },
@@ -312,165 +195,6 @@
             el.classList.add("in", "done"),
         );
     }
-
-    // ---------------------------------------------------------------
-    // Demo clips: sideways slider (arrows, dots, keyboard, swipe through native scrolling)
-    // ---------------------------------------------------------------
-    (function tourSlider() {
-        const track = $("#tour-track");
-        if (!track) return;
-        const slides = $$(".tour-item", track);
-        if (!slides.length) return;
-        const prev = $("#tour-prev");
-        const next = $("#tour-next");
-        const count = $("#tour-count");
-        const dotsBox = $("#tour-dots");
-        let active = 0;
-
-        const dots = slides.map((slide, i) => {
-            const dot = document.createElement("button");
-            dot.type = "button";
-            dot.className = "tour-dot";
-            dot.setAttribute("aria-label", "Show clip " + (i + 1));
-            dot.addEventListener("click", () => go(i));
-            if (dotsBox) dotsBox.appendChild(dot);
-            return dot;
-        });
-
-        function paint(i) {
-            active = i;
-            slides.forEach((slide, n) =>
-                slide.classList.toggle("is-active", n === i),
-            );
-            dots.forEach((dot, n) =>
-                dot.setAttribute("aria-current", String(n === i)),
-            );
-            if (count)
-                count.textContent =
-                    String(i + 1).padStart(2, "0") +
-                    " / " +
-                    String(slides.length).padStart(2, "0");
-            const stage = track.parentElement;
-            if (stage)
-                stage.style.setProperty(
-                    "--tour-glow",
-                    getComputedStyle(slides[i])
-                        .getPropertyValue("--accent")
-                        .trim(),
-                );
-            if (prev) prev.disabled = i === 0;
-            if (next) next.disabled = i === slides.length - 1;
-        }
-
-        function go(i) {
-            const n = Math.max(0, Math.min(slides.length - 1, i));
-            const slide = slides[n];
-            const left =
-                slide.offsetLeft - (track.clientWidth - slide.clientWidth) / 2;
-            track.scrollTo({
-                left,
-                behavior: reduceMotion ? "auto" : "smooth",
-            });
-            paint(n);
-        }
-
-        // The slide closest to the middle of the track is the current one (works for swipe, wheel and keys).
-        let ticking = false;
-        track.addEventListener(
-            "scroll",
-            () => {
-                if (ticking) return;
-                ticking = true;
-                requestAnimationFrame(() => {
-                    ticking = false;
-                    const mid = track.scrollLeft + track.clientWidth / 2;
-                    let best = 0;
-                    let bestDist = Infinity;
-                    slides.forEach((slide, n) => {
-                        const dist = Math.abs(
-                            slide.offsetLeft + slide.clientWidth / 2 - mid,
-                        );
-                        if (dist < bestDist) {
-                            bestDist = dist;
-                            best = n;
-                        }
-                    });
-                    if (best !== active) paint(best);
-                });
-            },
-            { passive: true },
-        );
-
-        // a clip that is not in the middle is brought there by a click on it
-        let dragged = false;
-        slides.forEach((slide, n) =>
-            slide.addEventListener("click", () => {
-                if (!dragged && n !== active) go(n);
-            }),
-        );
-        // the loading shimmer stops when the picture is there
-        slides.forEach((slide) => {
-            const img = $("img", slide);
-            const box = $(".tour-media", slide);
-            if (!img || !box) return;
-            const done = () => box.classList.add("is-loaded");
-            if (img.complete && img.naturalWidth) done();
-            else {
-                img.addEventListener("load", done, { once: true });
-                img.addEventListener("error", done, { once: true });
-            }
-        });
-        // drag with the mouse (touch and trackpads already scroll by themselves)
-        let drag = null;
-        track.addEventListener("pointerdown", (e) => {
-            if (e.pointerType !== "mouse" || e.button !== 0) return;
-            drag = { x: e.clientX, left: track.scrollLeft, moved: false };
-        });
-        window.addEventListener("pointermove", (e) => {
-            if (!drag) return;
-            const dx = e.clientX - drag.x;
-            if (!drag.moved && Math.abs(dx) > 5) {
-                drag.moved = true;
-                track.classList.add("is-drag");
-            }
-            if (drag.moved) track.scrollLeft = drag.left - dx;
-        });
-        const endDrag = () => {
-            if (!drag) return;
-            const moved = drag.moved;
-            drag = null;
-            track.classList.remove("is-drag");
-            if (moved) {
-                dragged = true;
-                setTimeout(() => {
-                    dragged = false;
-                }, 0);
-                go(active);
-            }
-        };
-        window.addEventListener("pointerup", endDrag);
-        window.addEventListener("pointercancel", endDrag);
-
-        if (prev) prev.addEventListener("click", () => go(active - 1));
-        if (next) next.addEventListener("click", () => go(active + 1));
-        track.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowLeft") {
-                e.preventDefault();
-                go(active - 1);
-            } else if (e.key === "ArrowRight") {
-                e.preventDefault();
-                go(active + 1);
-            } else if (e.key === "Home") {
-                e.preventDefault();
-                go(0);
-            } else if (e.key === "End") {
-                e.preventDefault();
-                go(slides.length - 1);
-            }
-        });
-        window.addEventListener("resize", () => go(active), { passive: true });
-        paint(0);
-    })();
 
     // Highlight the current section in the nav while scrolling the landing page
     const spyLinks = $$("[data-spy]");
@@ -546,6 +270,11 @@
                     file: "docs/user/profiles-and-buttons.md",
                     label: "Profiles and mouse buttons",
                     icon: "\ue644",
+                },
+                {
+                    file: "docs/user/keyboard.md",
+                    label: "Keyboard shortcut",
+                    icon: "\ue2d8",
                 },
                 {
                     file: "docs/user/trackpad.md",
@@ -1513,232 +1242,5 @@
     window.addEventListener("popstate", () => render(false));
     render(true);
 
-    // ---------------------------------------------------------------
-    // Pie menus: hero demo (interactive) and "how it works" (scripted)
-    // ---------------------------------------------------------------
-    const SVG_NS = "http://www.w3.org/2000/svg";
-    const pieItems = [
-        { name: "History", glyph: "\ue08a" },
-        { name: "Clipboard", glyph: "\ue198" },
-        { name: "Brackets", glyph: "\ue85e" },
-        { name: "Launch", glyph: "\ue3fe" },
-    ];
-    const outerRadius = 145;
-    const innerRadius = outerRadius * 0.36;
-    const sweep = (Math.PI * 2) / pieItems.length;
-    const polar = (radius, angle) => [
-        radius * Math.cos(angle),
-        radius * Math.sin(angle),
-    ];
-
-    // Slice 0 (History) is centred on the left side of the ring.
-    function buildPie(svg) {
-        const gap = 0.05;
-        const slices = [];
-        pieItems.forEach((item, index) => {
-            const start = Math.PI - sweep / 2 + index * sweep;
-            const a0 = start + gap / 2,
-                a1 = start + sweep - gap / 2;
-            const p1 = polar(outerRadius, a0),
-                p2 = polar(outerRadius, a1),
-                p3 = polar(innerRadius, a1),
-                p4 = polar(innerRadius, a0);
-            const path = document.createElementNS(SVG_NS, "path");
-            path.setAttribute(
-                "d",
-                `M${p1[0]},${p1[1]} A${outerRadius},${outerRadius} 0 0 1 ${p2[0]},${p2[1]} L${p3[0]},${p3[1]} A${innerRadius},${innerRadius} 0 0 0 ${p4[0]},${p4[1]} Z`,
-            );
-            path.setAttribute("class", "pie-slice");
-            svg.appendChild(path);
-            const ip = polar(
-                (outerRadius + innerRadius) / 2,
-                start + sweep / 2,
-            );
-            const icon = document.createElementNS(SVG_NS, "text");
-            icon.setAttribute("x", ip[0]);
-            icon.setAttribute("y", ip[1]);
-            icon.setAttribute("class", "pie-icon");
-            icon.textContent = item.glyph;
-            svg.appendChild(icon);
-            slices.push(path);
-        });
-        const outline = document.createElementNS(SVG_NS, "circle");
-        outline.setAttribute("r", outerRadius);
-        outline.setAttribute("class", "pie-outline");
-        svg.appendChild(outline);
-        const core = document.createElementNS(SVG_NS, "circle");
-        core.setAttribute("r", innerRadius * 0.86);
-        core.setAttribute("class", "pie-core");
-        svg.appendChild(core);
-        const coreIcon = document.createElementNS(SVG_NS, "text");
-        coreIcon.setAttribute("x", "0");
-        coreIcon.setAttribute("y", "1");
-        coreIcon.setAttribute("class", "pie-core-icon");
-        coreIcon.textContent = "\ue08a";
-        svg.appendChild(coreIcon);
-        return slices;
-    }
-
-    // ----- hero demo -----
-    const stage = $("#pie-stage");
-    const demoSvg = $("#pie-demo");
-    let resetDemo = null;
-    if (stage && demoSvg) {
-        const slices = buildPie(demoSvg);
-        const hint = $("#pie-hint");
-        let centerX = 0,
-            centerY = 0,
-            highlighted = -1,
-            pointerDown = false;
-
-        const setPosition = (x, y) => {
-            const bounds = stage.getBoundingClientRect();
-            const margin = outerRadius + 12;
-            centerX = Math.max(
-                margin,
-                Math.min(Math.max(margin, bounds.width - margin), x),
-            );
-            centerY = Math.max(
-                margin,
-                Math.min(Math.max(margin, bounds.height - margin), y),
-            );
-            demoSvg.style.left = centerX + "px";
-            demoSvg.style.top = centerY + "px";
-            demoSvg.style.transform = "translate(-50%, -50%)";
-        };
-        const setHighlighted = (index) => {
-            if (index === highlighted) return;
-            if (highlighted >= 0) slices[highlighted].classList.remove("hot");
-            highlighted = index;
-            if (highlighted >= 0) slices[highlighted].classList.add("hot");
-        };
-        resetDemo = () => {
-            setPosition(stage.clientWidth / 2, stage.clientHeight * 0.48);
-            stage.classList.remove("on");
-            setHighlighted(-1);
-        };
-        const localPoint = (event) => {
-            const b = stage.getBoundingClientRect();
-            return [event.clientX - b.left, event.clientY - b.top];
-        };
-
-        stage.addEventListener("pointerdown", (event) => {
-            if (event.button !== 0) return;
-            pointerDown = true;
-            stage.setPointerCapture(event.pointerId);
-            const p = localPoint(event);
-            setPosition(p[0], p[1]);
-            stage.classList.add("on");
-            setHighlighted(-1);
-            if (hint)
-                hint.innerHTML =
-                    "Move toward a slice, then <strong>release</strong>.";
-        });
-        stage.addEventListener("pointermove", (event) => {
-            if (!pointerDown) return;
-            const p = localPoint(event);
-            const dx = p[0] - centerX,
-                dy = p[1] - centerY;
-            if (Math.hypot(dx, dy) < innerRadius * 0.7) {
-                setHighlighted(-1);
-                return;
-            }
-            let angle = Math.atan2(dy, dx);
-            if (angle < 0) angle += Math.PI * 2;
-            const adjusted =
-                (angle - (Math.PI - sweep / 2) + Math.PI * 2) % (Math.PI * 2);
-            setHighlighted(Math.floor(adjusted / sweep) % pieItems.length);
-        });
-        const endGesture = () => {
-            if (!pointerDown) return;
-            pointerDown = false;
-            const choice = highlighted >= 0 ? pieItems[highlighted].name : null;
-            if (hint)
-                hint.innerHTML = choice
-                    ? "Selected: <strong>" +
-                      choice +
-                      "</strong>. Try another slice."
-                    : "No slice selected. Try again.";
-            resetDemo();
-        };
-        stage.addEventListener("pointerup", endGesture);
-        stage.addEventListener("pointercancel", endGesture);
-        stage.addEventListener("contextmenu", (event) =>
-            event.preventDefault(),
-        );
-        window.addEventListener("resize", () => {
-            if (!pointerDown) resetDemo();
-        });
-        resetDemo();
-    }
-
-    // ----- how it works: scrolling drives the animation -----
-    const howStage = $("#how-stage");
-    const howSvg = $("#how-pie");
-    if (howStage && howSvg) {
-        const slices = buildPie(howSvg);
-        const label = $("#hs-label");
-        const labels = [
-            "Hold the trigger",
-            "Flick toward a slice",
-            "Release to act",
-        ];
-        const steps = $$(".how-step");
-        const setStep = (n) => {
-            howStage.dataset.step = String(n);
-            if (label) label.textContent = labels[n - 1];
-            slices.forEach((s) => s.classList.remove("hot", "fire"));
-            if (n === 2) slices[1].classList.add("hot");
-            if (n === 3) slices[1].classList.add("fire");
-            steps.forEach((s) =>
-                s.classList.toggle("active", s.dataset.step === String(n)),
-            );
-        };
-        setStep(1);
-        if ("IntersectionObserver" in window) {
-            const io = new IntersectionObserver(
-                (entries) => {
-                    entries.forEach((en) => {
-                        if (en.isIntersecting)
-                            setStep(parseInt(en.target.dataset.step, 10));
-                    });
-                },
-                { rootMargin: "-42% 0px -42% 0px" },
-            );
-            steps.forEach((s) => io.observe(s));
-        } else {
-            // Without IntersectionObserver, loop through the steps on a timer.
-            let n = 1;
-            setInterval(() => {
-                n = (n % 3) + 1;
-                setStep(n);
-            }, 2200);
-        }
-    }
-
-    // ----- feature card: per-app pies -----
-    const appdemo = $("#appdemo");
-    if (appdemo && !reduceMotion) {
-        const sets = [
-            ["Back", "Reload", "New tab", "Close tab"],
-            ["Run", "Format", "Comment", "Terminal"],
-            ["Undo", "Zoom", "Export", "Layers"],
-            ["Copy", "Paste", "Clear", "History"],
-        ];
-        const tabs = $$(".app-tabs span", appdemo);
-        const box = $(".app-slices", appdemo);
-        let i = 0;
-        setInterval(() => {
-            if (document.hidden || (landingView && landingView.hidden)) return;
-            i = (i + 1) % sets.length;
-            tabs.forEach((t, k) => t.classList.toggle("on", k === i));
-            box.innerHTML = sets[i].map((s) => "<b>" + s + "</b>").join("");
-        }, 2200);
-    }
-
-    window.__cursorpieRefreshPies = () => {
-        if (resetDemo) requestAnimationFrame(resetDemo);
-    };
-    window.__cursorpieRefreshPies();
     window.__cursorpieReady = true;
 })();

@@ -5,14 +5,20 @@ This is a root-level, Markdown-driven website for the CursorPie repository.
 ## Files
 
 - `index.html` — the one-page landing site and the documentation viewer in one file. The landing page is a single scroll (hero, marquee, stats, how it works, features, privacy, download, FAQ). Opening `?doc=...` swaps it for the documentation view without reloading the page.
-- `assets/site.css` — design tokens (light and dark), the Gen Z look (neon palette, thick outlines, hard shadows), animations, documentation layout and responsive rules. Motion is switched off for `prefers-reduced-motion`.
+- `assets/apple.css` — the Apple look in CursorPie's own sage colour, loaded after `site.css` (and after the page CSS on Flow Hub and Developers) on every page. It holds the tokens (light and dark), the 48px frosted top bar (`backdrop-filter: saturate(180%) blur(20px)`), pill buttons, fluid headline sizes (`clamp()`), the landing classes (`lp-*`, `mx-*`), the bento tiles, the dark privacy band, the hairline FAQ, the small footer, the flat documentation layout and scroll-driven hero animation (behind `@supports`). Change the colour in one place: `--accent` at the top of the file. The last block, "POLISH LAYER", holds the footer icons (CSS masks keyed on each link's `href`, no extra files), the larger icon sizes, the light-mode surface separation (`--edge`, `--lift`) and the motion (reveals, hover springs, cross-page view transitions); all of it is switched off by `prefers-reduced-motion` and can be removed as one block.
+- `assets/site.css` — design tokens (light and dark), the base styles of the site (`assets/apple.css` is layered on top), animations, documentation layout and responsive rules. Motion is switched off for `prefers-reduced-motion`.
 - `assets/site.js` — theme, scroll animations, the interactive pie demo, OS detection and download links, the in-page router and the Markdown documentation engine.
+- `assets/modern.js` — drives the previous/next buttons of the gallery rail. Nothing else.
+- `assets/gallery/` — the pictures of the landing page (the big hero picture and the four gallery cards). They are placeholders: replace them with your own, see `assets/gallery/README.md`.
 - `assets/js/marked.js` — the local Markdown parser used to render project `.md` files.
 - `flowhub/` and `assets/flowhub.js`, `assets/flowhub.css` — the Flow Hub page (`/flowhub/`), its `catalog.json` and the flow files. The deploy workflow (`.github/workflows/static.yml`) copies `flowhub/` into the site and fails if it is missing.
 - `developer/`, `assets/developer.js`, `assets/developer.css` — the developer page (`/developer/`: build commands and documents grouped by task) and the public, read-only Kanban board (`/developer/kanban/`). The board reads `kanban/BOARD.md` and `kanban/cards/`, so it changes when a card change is pushed to `main`. A new developer document is added by hand to `developer/index.html` (and to `docGroups`).
 - `assets/fonts/` — the project's Inter and Phosphor icon fonts, with their license files.
 - `assets/cursorpie-logo.png` and `assets/cursorpie-mark.png` — CursorPie logo assets.
-- `docs/gifs/` — the 720 x 405 demo animations. The README and the user guide link to them with relative paths (the viewer resolves them against the page's own file), and the landing page shows all of them in the *See it in motion* section (`#tour`) as one sideways slider (swipe, arrows, dots, or the left/right keys), loaded lazily as they come close. The workflow copies `docs/` into the site, so nothing else is needed to publish them. See `docs/gifs/README.md`.
+
+## Speculation Rules
+
+`index.html` carries a `<script type="speculationrules">` that prefetches `./flowhub/` and `./developer/` when the pointer rests on a link to them (Chromium only; other browsers ignore it).
 
 ## Documentation viewer features
 
@@ -32,6 +38,7 @@ The site does not contain converted copies of the documentation. It reads the Ma
 - `docs/user/README.md`
 - `docs/user/using-the-pie.md`
 - `docs/user/profiles-and-buttons.md`
+- `docs/user/keyboard.md`
 - `docs/user/trackpad.md`
 - `docs/user/flows.md`
 - `docs/user/settings.md`

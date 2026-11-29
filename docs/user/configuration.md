@@ -138,16 +138,18 @@ Every field with its default value, and a small menu. A field you leave out take
   "glass_frost": 45,
   "glass_shine": 60,
   "glass_liquid": true,
-  "pie_custom_shape": false,
-  "pie_sides": 4,
-  "pie_round": 45,
-  "pie_turn": 0,
+  "pie_custom_shape": true,
+  "pie_sides": 8,
+  "pie_round": 55,
+  "pie_turn": 240,
   "touch_trigger": false,
-  "touch_auto_done": false,
   "touch_still_mm": 2.0,
   "touch_click_action": "SwitchPie",
   "touch_typing_guard_ms": 400,
   "touch_lock": true,
+  "key_trigger": null,
+  "key_trigger_app": null,
+  "key_trigger_mode": "Auto",
   "esc_lock": true,
   "haptics": true,
   "haptic_hover": true,
@@ -234,15 +236,17 @@ Every field with its default value, and a small menu. A field you leave out take
 | `show_labels` | Show the name and icon of the slice under the pointer in a pill next to the pie (default `false` = icons only; a file that lacks the field keeps the names) |
 | `appearance` | `"System"` (default), `"Light"` or `"Dark"`: the look of Settings and the pie |
 | `ui_theme` | The theme of Settings and the Solid pie: `"genz"` (default, not written to the file), `"sage"`, `"bubblegum"`, or the name of a file of the `themes/` folder next to `config.json`. See [Themes](themes.md) |
-| `pie_custom_shape` | `false` (default): the pie is a circle. `true`: it is a regular polygon with rounded corners, shaped by the three settings below |
-| `pie_sides` | Custom shape: sides of the polygon, 3 to 12 (default 4) |
-| `pie_round` | Custom shape: how round the corners are, 0 (sharp) to 100 (a circle), in percent (default 45) |
-| `pie_turn` | Custom shape: how far the polygon is turned, 0 to 359 degrees (0 = a flat side faces left) |
+| `pie_custom_shape` | `true` (default): the pie is a regular polygon with rounded corners, shaped by the three settings below. `false`: it is a circle |
+| `pie_sides` | Custom shape: sides of the polygon, 3 to 12 (default 8) |
+| `pie_round` | Custom shape: how round the corners are, 0 (sharp) to 100 (a circle), in percent (default 55) |
+| `pie_turn` | Custom shape: how far the polygon is turned, 0 to 359 degrees (0 = a flat side faces left, default 240) |
 | `pie_style` | `"GenZ"` (default for a fresh install), `"Solid"` or `"Glass"`: the bold look of the website (white slices, thick dark outlines, hard shadows; the same in both appearances), opaque slices, or see-through frosted ones (always smoked dark). A saved choice is kept |
 | `glass_liquid` | Glass style only, `true` by default: the slices are drawn with the optics of rust-glass (bevel, colour fringes, a rim that follows one light) on a GPU of its own. It turns itself off where there is no usable GPU, on a pie with a custom shape, and in a build made with `--no-default-features`; the glass is then painted as before |
 | `glass_clear`, `glass_frost`, `glass_shine` | Glass style only, in percent (0 to 100, larger values are clamped): how see-through the slices are (default 60), how frosted (default 45) and how bright the rim and sheen are (default 60) |
-| `touch_trigger` | macOS trackpad, Windows precision touchpad and Linux touchpad (X11 pre-stable, Wayland experimental): a hold opens the pie (default `false`, but see `touch_auto_done`; while it is off the system's touch library is never loaded on macOS, nothing is registered with Windows and `/dev/input` is never opened on Linux). See [Trackpad hold](trackpad.md) |
-| `touch_auto_done` | `false` (default) or `true`: CursorPie switches `touch_trigger` on by itself, once, at the first start that finds a trackpad, and then sets this to `true`. Turning the switch off or on yourself in Settings, or pressing *Scan for trackpad*, sets it too, so a hold you turned off stays off. While it is `false` and no trackpad is found nothing is decided, and a trackpad that shows up later is picked up at the next start |
+| `touch_trigger` | macOS trackpad, Windows precision touchpad and Linux touchpad (X11 pre-stable, Wayland experimental): a hold opens the pie. **`false` by default** and never switched on by CursorPie: you turn it on in Settings, on the welcome guide or with *Scan for trackpad*. While it is off the system's touch library is never loaded on macOS, nothing is registered with Windows and `/dev/input` is never opened on Linux. See [Trackpad hold](trackpad.md). A file written by 0.10.0 or before may still have `touch_auto_done`: it is ignored and dropped at the next save |
+| `key_trigger` | `null` (default: off) or a combination `{ "key": 49, "mods": 2 }` (a key code and a modifier bitmask, as in a `Key` action below) that opens the general pie where the pointer is. It needs at least one modifier and may not be Esc, or it is dropped when the file is read. Not available in a Wayland session. See [Keyboard shortcut](keyboard.md) |
+| `key_trigger_app` | `null` (default) or a combination that opens the pie of the app in front (the general pie when the app has none). The same rules as `key_trigger`; if it is the same combination, the general one keeps it |
+| `key_trigger_mode` | `"Auto"` (default: a tap under 250 ms leaves the pie open, a longer hold runs the slice when the keys are let go), `"Hold"` or `"Toggle"` (press once, the pie stays open): how the combinations drive the pie |
 | `touch_still_mm` | 0.5 to 6.0 (default `2.0`): how far, in millimeters on the trackpad, the holding finger may move before the hold counts |
 | `touch_click_action` | `"SwitchPie"` (default, like the right-click), `"PickHovered"` (the hovered Mode slice becomes the active mode) or `"Nothing"`: what the extra click does |
 | `touch_typing_guard_ms` | 0 to 2000 (default `400`, `0` = off): no hold is armed this soon after a key press |

@@ -102,6 +102,9 @@ and scaling.
   only as SVG (many GNOME apps) is drawn by `rsvg-convert`, which has to be installed (`librsvg2-tools` on Fedora).
   Without it such an app shows the icon of the mode.
 - No keyboard-layout labels on non-US layouts.
+- **Keyboard shortcut** (a key combination that opens the pie) is not available in a Wayland session: the desktop does not
+  let a program read keys while another app has the focus. Use the mouse trigger or the trackpad hold there. On X11 a
+  combination that another program already grabs cannot be used. See [Keyboard shortcut](keyboard.md).
 - Only the middle button can be the trigger.
 - Whether your window manager follows the request to switch workspace for **Open app** has not been checked on real desktops.
 - Install `zenity` or `kdialog` to use the file chooser buttons.

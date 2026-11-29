@@ -61,10 +61,10 @@
 .dev-box {
     min-width: 0;
     padding: 20px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--card);
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .dev-cmds {
     list-style: none;
@@ -110,13 +110,13 @@
     width: 100%;
     min-height: 50px;
     padding: 0 20px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
     font: inherit;
     font-weight: 700;
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .dev-chips {
     display: flex;
@@ -126,7 +126,7 @@
 }
 .dev-chip {
     padding: 7px 15px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
     font-size: 0.82rem;
@@ -163,12 +163,12 @@
     place-items: center;
     width: 52px;
     height: 52px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--tone);
     color: #14110f;
     font-size: 1.5rem;
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .dev-grid {
     list-style: none;
@@ -184,11 +184,11 @@
     gap: 4px;
     height: 100%;
     padding: 16px 18px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-left: 10px solid var(--tone);
     border-radius: 18px;
     background: var(--card);
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
     text-decoration: none;
     transition: transform 0.18s var(--ease);
 }
@@ -225,7 +225,7 @@
 }
 .kb-column {
     padding: 14px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--bg-2);
 }
@@ -236,7 +236,7 @@
     gap: 8px;
     margin: 0 0 14px;
     padding: 8px 8px 8px 14px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--tone);
     color: #14110f;
@@ -267,10 +267,10 @@
     gap: 6px;
     width: 100%;
     padding: 14px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--card);
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
     text-align: left;
     cursor: pointer;
     overflow-wrap: anywhere;
@@ -301,11 +301,11 @@
     width: min(620px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
     padding: 24px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 26px;
     background: var(--card);
     color: var(--ink);
-    box-shadow: var(--hard-lg);
+    box-shadow: var(--hard);
     overflow: auto;
 }
 .kb-dialog::backdrop {

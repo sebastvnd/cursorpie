@@ -36,7 +36,7 @@ Every pose is compiled into the program (about 270 KiB for all of them). To drop
 | Screen | Pose | How |
 |---|---|---|
 | Welcome, first page | `Welcome` | faint watermark behind the logo (`Style::Watermark`), placed as a fraction of the page |
-| Welcome, last page | `Celebrate` | in the free margin right of the toggles, only when that margin is at least 150 points |
+| Welcome, last page | `Celebrate` | centered above the title, up to 128 points (64 on the smallest card). It pops in when the page arrives (a short overshoot) and then floats, with a soft shadow that shrinks as it rises (`ready_mascot`) |
 | Update available | `Notification` | in the sheet's heading |
 | Downloading the update | `Downloading` | in the sheet's heading |
 | Update finished / not finished | `Success` / `Sad` | in the sheet's heading |

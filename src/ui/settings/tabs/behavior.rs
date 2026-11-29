@@ -1104,7 +1104,7 @@ fn keyboard_status_text(os: Os, wayland: bool, on: bool) -> Option<&'static str>
     if wayland {
         return Some(
             "Not available in a Wayland session: the desktop does not let a program read keys while another app has the focus. \
-             Use the mouse trigger or the trackpad, or log in to an X11 session.",
+             Use the mouse trigger or the trackpad hold instead.",
         );
     }
     if !on {
@@ -1231,27 +1231,22 @@ fn trackpad_panel(
                  This uses an undocumented system interface (loaded only while this is on)."
             },
         );
-        let hold = toggle_row(
+        toggle_row(
             ui,
             &mut cfg.touch_trigger,
             "Open the pie with a trackpad hold",
-            "Uses the hold time above. Switched on by itself, once, when CursorPie finds a trackpad; a finger resting on a trackpad is common, so turn it off here if it gets in the way and it stays off.",
+            "Uses the hold time above. Off by default: a finger resting on a trackpad is common, and a key combination (Behavior > Keyboard) is an alternative that needs no hold.",
             accent,
         );
-        if hold.changed() {
-            // the person decided: CursorPie never switches the hold on for them again
-            cfg.touch_auto_done = true;
-        }
         note(ui, &trackpad_status_text(cfg.touch_trigger, status));
         // A scan looks at the system without starting the touch source, so it works while the
-        // switch is off. A trackpad that was not there at the last start (a Bluetooth one, a
-        // laptop that was docked) is switched on by it: that is the point of pressing it.
+        // switch is off. Pressing it is a decision of the person: when it finds a trackpad (a
+        // Bluetooth one, a laptop that was docked) it switches the hold on.
         actions(ui, |ui| {
             if button(ui, Look::Soft, Some(symbols::SCAN), "Scan for trackpad").clicked()
                 && crate::tap::touch_scan() > 0
             {
                 cfg.touch_trigger = true;
-                cfg.touch_auto_done = true;
             }
         });
         if let Some(text) = scan_text(os, crate::tap::touch_last_scan(), cfg.touch_trigger) {

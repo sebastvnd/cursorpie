@@ -13,13 +13,9 @@ and mouse buttons read [Profiles and mouse buttons](profiles-and-buttons.md); fo
 
 ## The gesture
 
-1. **Hold** the trigger (the middle mouse button by default, or a trackpad hold once you turn it on) for 150 ms. The pie opens under the cursor.
+1. **Hold** the trigger (the middle mouse button by default) for 150 ms. The pie opens under the cursor. Two other ways to open it are off until you turn them on: a [key combination](keyboard.md) (the pie opens at once, no hold) and a [trackpad hold](trackpad.md).
 2. **Move** toward a slice. It highlights as you hover.
 3. **Release** to run it. Release in the center dead zone to cancel.
-
-<img src="../gifs/02-hold-flick-release.gif" width="720" alt="Hold the middle button, flick to a slice, release">
-
-<img src="../gifs/03-cancel-in-the-middle.gif" width="720" alt="Cancel by releasing in the center">
 
 What else the trigger does:
 
@@ -34,7 +30,7 @@ What else the trigger does:
 | **Drag outward** across the rim of a submenu slice | Opens the submenu, re-centered on the cursor |
 | **Keep holding** in the center | After 1200 ms in total, opens Settings. A progress arc fills around the center disc. Can be switched off, see [Opening Settings from the pie](#opening-settings-from-the-pie) |
 | **Hold Space** while the pie is open | With the [intelligent pie](intelligent-pie.md) on: turns the pie into a pie of suggestions, and back |
-| **Press Esc** while the pie is open | Locks CursorPie (on by default, *Lock with Esc*): the pie closes and nothing runs. Works with the mouse trigger and with a trackpad hold |
+| **Press Esc** while the pie is open | Locks CursorPie (on by default, *Lock with Esc*): the pie closes and nothing runs. Works with the mouse trigger and with a trackpad hold. With a [key combination](keyboard.md) Esc only closes the pie |
 | **Hold the trigger, then press Esc** (or **click the left button**, mouse trigger) while CursorPie is locked | Unlocks it and **opens the pie at once**, with the padlock opening in its middle: no need to trigger it again. A press of the trigger while locked opens no pie and goes to the app as if CursorPie were not there; after the hold time a notice says *CursorPie locked* |
 | **Press Space** while the pie is open | Opens Settings, if *Open settings with Space* is on (on by default). Works in any ring, in a submenu and in the pie of an app |
 
@@ -69,8 +65,6 @@ middle-drag pass-through in other apps. The trigger is the middle button on ever
 
 ## Slices and actions
 
-<img src="../gifs/04-any-action.gif" width="720" alt="Shortcuts, apps, shell, mouse modes, submenus, flows">
-
 A slice is one of three kinds:
 
 - **Run** does something when you release the button over it.
@@ -81,8 +75,6 @@ A slice is one of three kinds:
   [Your mouse and its extra buttons](profiles-and-buttons.md#your-mouse-and-its-extra-buttons).
 - **Submenu** opens a nested ring. A ring holds up to 8 slices and menus go up to 5 levels deep. A dot on the
   rim marks a submenu.
-
-<img src="../gifs/05-nested-submenus.gif" width="720" alt="Submenus up to 5 levels deep">
 
 Actions are available for Run slices and for each side button of a Mode:
 

@@ -86,10 +86,10 @@
     align-items: center;
     gap: 10px;
     padding: 9px 18px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
     font-size: 0.88rem;
     font-weight: 700;
 }
@@ -97,7 +97,7 @@
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     background: var(--muted);
 }
 .hub-status[data-state="checking"] .dot {
@@ -155,13 +155,13 @@
     width: 100%;
     min-height: 50px;
     padding: 0 20px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
     font: inherit;
     font-weight: 700;
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .hub-search input::placeholder {
     color: var(--muted);
@@ -181,7 +181,7 @@
 .hub-chip {
     min-height: 38px;
     padding: 0 15px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--card);
     color: var(--ink);
@@ -220,7 +220,7 @@
     flex-direction: column;
     gap: 12px;
     padding: 20px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 26px;
     background: var(--card);
     box-shadow: var(--hard);
@@ -230,7 +230,7 @@
 }
 .fcard:hover {
     transform: translate(-2px, -3px) rotate(-0.4deg);
-    box-shadow: var(--hard-lg);
+    box-shadow: var(--hard);
 }
 .fcard[data-color="pink"] {
     --tone: var(--pink);
@@ -256,12 +256,12 @@
     place-items: center;
     width: 52px;
     height: 52px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--tone);
     font-size: 1.6rem;
     color: #14110f;
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .fcard[data-color="pink"] .fcard-icon,
 .fcard-icon[data-color="pink"] {
@@ -313,7 +313,7 @@
     align-items: center;
     gap: 5px;
     padding: 3px 10px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 800;
@@ -370,13 +370,13 @@
     align-items: center;
     gap: 5px;
     padding: 4px 12px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 999px;
     background: var(--green);
     color: #14110f;
     font-size: 0.75rem;
     font-weight: 900;
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .fcard.is-in .fcard-in {
     display: inline-flex;
@@ -412,10 +412,10 @@
     flex-direction: column;
     gap: 6px;
     padding: 20px 20px 20px 64px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 22px;
     background: var(--card);
-    box-shadow: var(--hard-sm);
+    box-shadow: var(--hard);
 }
 .hub-steps li::before {
     content: counter(s);
@@ -426,7 +426,7 @@
     place-items: center;
     width: 34px;
     height: 34px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 50%;
     background: var(--lime);
     color: #14110f;
@@ -444,7 +444,7 @@
 }
 .hub-note {
     padding: 18px 22px;
-    border: 2px dashed var(--ink);
+    border: 1px dashed var(--line);
     border-radius: 22px;
     background: color-mix(in srgb, var(--lime) 22%, var(--card));
     font-size: 0.95rem;
@@ -455,11 +455,11 @@
     width: min(640px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
     padding: 0;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 28px;
     background: var(--card);
     color: var(--ink);
-    box-shadow: var(--hard-lg);
+    box-shadow: var(--hard);
     overflow: auto;
 }
 .hub-dialog::backdrop {
@@ -511,7 +511,7 @@
     align-items: flex-start;
     margin: 16px 0 0;
     padding: 12px 16px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 16px;
     background: var(--orange);
     color: #14110f;
@@ -546,7 +546,7 @@
 .toast {
     pointer-events: auto;
     padding: 14px 18px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--line);
     border-radius: 20px;
     background: var(--card);
     box-shadow: var(--hard);

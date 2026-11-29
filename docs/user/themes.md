@@ -3,8 +3,6 @@
 A theme is the look of the Settings window and of the Solid pie: colors, the roundness of corners, outlines and
 shadows. Pick one in **Settings > Behavior > Look & feel > Theme**.
 
-<img src="../gifs/11-themes-and-share.gif" width="720" alt="Themes and profile export">
-
 | Theme | Look |
 |---|---|
 | **Gen Z** | The default, and the look of the website: warm cream (or violet-tinted black), thick ink outlines, pill buttons and hard shadows without blur, lime accent. |

@@ -70,19 +70,6 @@ pub fn touch_last_scan() -> Option<usize> {
     touch::last_scan()
 }
 
-/// Every start: switches the trackpad hold on, once, when a trackpad is present and nobody decided
-/// yet. `first_start` only says when `config.json` is written. Call it
-/// before [`spawn`]. Returns whether it did. See `touch::probe`.
-pub fn enable_trackpad_on_first_start(first_start: bool) -> bool {
-    touch::auto_enable_on_first_start(first_start)
-}
-
-/// Writes `config.json` if [`enable_trackpad_on_first_start`] changed the config and nothing has
-/// saved it since. Call it when the welcome window ends.
-pub fn save_first_start_trackpad() {
-    touch::take_pending_save();
-}
-
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "macos")]

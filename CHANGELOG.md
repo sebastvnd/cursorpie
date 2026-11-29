@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 0.10.1
+
+- **Changed: the pie of a new install is a rounded octagon.** The default shape is now *Custom* with 8 sides, corners
+  55 % round and a turn of 240 degrees, instead of a circle. A configuration that was already saved keeps its choice;
+  the circle is one click away in Settings > Behavior > Pie shape.
+
+- **Fixed: the welcome guide no longer adds an intelligent slice.** Turning on the intelligent pie on its last page
+  only switches the feature on now; the pie stays as it was. An intelligent slice can still be added in Settings >
+  Behavior > Intelligent.
+
 - **New: the mascot has a home, and shows up where it has something to say.** All the octopus pictures are one
   module now (`src/ui/mascot.rs`): a screen asks for a pose (`Pose::Success`, `Pose::Offline`, ...) and draws it with
   one line, with no texture code of its own. Pictures are made when first drawn, sharp at the size they are shown,
@@ -64,13 +74,42 @@
   window for Hyprland. Nothing is needed in `hyprland.conf`. The same is done for notices, panels and the Settings
   card. Other compositors and OSes are not changed.
 
-- **New: the welcome guide asks for the key combination.** A new page (before _Done_) asks the person to press the keys
-  that open the pie, and cannot be passed without them (except in a Wayland session, where the keyboard trigger is not
-  available). It listens as soon as it is shown and writes what is pressed as it is pressed: the modifiers held appear
-  as keycaps at once, and the key that ends the combination completes it. A key without a modifier is not accepted
-  (it says why); Esc cancels the listening, a click on the keys starts it again. Written into the config with _Done_,
-  like the other choices; opening the guide again from the tray starts with the combination that is set.
-- **New: open the pie with a key combination.** Behavior > Input > _Keyboard_ takes a combination (modifiers and a key,
+- **Changed: the trackpad hold is off by default and never switched on for you.** Up to 0.10.0 the first start that
+  found a trackpad switched `touch_trigger` on by itself. A finger resting on a trackpad is common, and many laptop users
+  prefer a key combination to a hold, so the hold is now off until you turn it on: in the welcome guide, in Settings >
+  Behavior > Trackpad, or with _Scan for trackpad_ (which still switches it on when it finds one, because pressing it
+  is your decision). The setting `touch_auto_done` is gone; an old file that has it still loads, and the field is dropped
+  at the next save. A hold that was already switched on stays on until you turn it off. `docs/user/trackpad.md` and
+  `docs/user/configuration.md` say the same now.
+
+- **Changed: the welcome guide offers how to open the pie.** The page before _Done_ no longer forces a key combination.
+  It is _How do you want to open the pie?_: a large, spacious panel to record the keyboard shortcut, and under it three
+  circles for the **mouse** (always on), the **keyboard** and the **trackpad**. A way that is off is a plain gray
+  circle; a way that is on takes a color. On a laptop (a trackpad is found; nothing is started to find out) the keyboard
+  circle is already on and says _Recommended for laptops_: many laptop users prefer a key combination to a hold. The
+  trackpad starts off. With the keyboard on, the panel listens at once when clicked, shows the modifiers as they are
+  held and is required (turn the keyboard off to go on without one); a small row at its foot adds an optional shortcut for
+  the pie of the app in front. A key without a modifier is not accepted (it says why); Esc cancels the listening. In a
+  Wayland session the keyboard says it is not available. Nothing is saved unless the guide ends with _Done_, and opening it again from the tray starts from what the config has.
+
+- **Changed: the welcome guide pages "How do you want to open the pie?" and "You're all set" are redrawn.** The first is
+  now minimal: one big keyboard panel and three circles (gray when off, colored when on) instead of crowded cards. The
+  mascot of the last page is no longer in the margin beside the toggles: it sits centered above the title, pops in when
+  the page arrives and then floats gently over a soft shadow. A smaller card gets a compact version of both pages.
+
+- **Fixed: the last page of the welcome guide named a way to open the pie that was not on.** It always said "touch and
+  hold the trackpad". It now lists only what is on: the middle mouse button, your combination if you set one, and the
+  trackpad only if you ticked it.
+
+- **Fixed: the documentation.** The keyboard trigger had no page for users: `docs/user/keyboard.md` is new (how to set it,
+  the three modes, what a pie that stays open does, where it works, the fields of `config.json`), and the README, the
+  getting-started and install guides, _Using the pie_, Settings, Linux and known issues, the website and
+  `docs/developer/UI_DESIGN.md` (the welcome window has five pages, not four, and a card of 900 x 640 points) now say how
+  the pie is opened, that the trackpad hold is off by default, and that a Wayland session has no keyboard shortcut. The
+  fields `key_trigger`, `key_trigger_app` and `key_trigger_mode` are in the example and the table of
+  `docs/user/configuration.md`.
+
+- **New: open the pie with a key combination.** Behavior > Input > _Keyboard_ (and the welcome guide) takes a combination (modifiers and a key,
   e.g. Ctrl+Space) that opens the pie where the pointer is, for people who would rather press keys than hold a button or
   keep a finger on the trackpad. A second combination opens the pie of the app in front. Three ways to use it: _Tap or
   hold_ (the default: a quick tap leaves the pie open, holding it longer runs the slice under the pointer when the key is

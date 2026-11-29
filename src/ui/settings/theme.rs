@@ -345,7 +345,7 @@ pub fn card_radius() -> CornerRadius {
     CornerRadius::same(card_radius_pt())
 }
 /// Space between controls, in points.
-pub const GAP: f32 = 12.0;
+pub const GAP: f32 = 8.0;
 /// Space between two panels, in points.
 pub const SECTION_GAP: f32 = 24.0;
 /// Height of every button, chip, input and list row, in points.

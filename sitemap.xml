@@ -29,6 +29,10 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://sebastvnd.github.io/cursorpie/index.html?doc=docs/user/keyboard.md</loc>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://sebastvnd.github.io/cursorpie/index.html?doc=docs/user/trackpad.md</loc>
     <priority>0.5</priority>
   </url>

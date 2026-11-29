@@ -23,8 +23,6 @@ half a second, paste", and also variables, conditions, loops, questions to the p
 
 ## Building a flow
 
-<img src="../gifs/09-flows.gif" width="720" alt="Chain actions into a flow">
-
 1. **+** makes a new flow. Give it a name.
 2. **Add block** (top right) opens a list of every block, in groups. A flow always runs from **Start** to **End**: a
    block added this way is wired in after the selected one (before **End** when nothing is selected), and a block

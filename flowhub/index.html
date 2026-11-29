@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#fff8ec">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Flow Hub: ready-made CursorPie flows. Tap Install and CursorPie wires the flow up for you, or download the file and import it yourself.">
   <title>Flow Hub — ready-made flows for CursorPie</title>
   <meta name="robots" content="index, follow">
@@ -24,12 +24,14 @@
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         d.dataset.theme = t;
         var m = document.querySelector('meta[name="theme-color"]');
-        if (m) m.setAttribute('content', t === 'dark' ? '#100f14' : '#fff8ec');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
       } catch (e) {}
     })();
   </script>
+  <link rel="preload" as="font" type="font/ttf" href="../assets/fonts/Icons-Regular.ttf" crossorigin />
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/flowhub.css">
+  <link rel="stylesheet" href="../assets/apple.css" />
 </head>
 <body class="hub">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -57,10 +59,9 @@
 <main id="main">
   <section class="hub-hero">
     <div class="wrap">
-      <span class="sticker hub-sticker" style="--r:-6deg">author drops only · beta</span>
       <p class="eyebrow">Flow Hub</p>
-      <h1>Flows that <em class="mark">just work</em>.<br>One tap to <em class="mark mark-pink">install</em>.</h1>
-      <p class="hub-lead">Ready-made CursorPie flows, made by the author. Hit <b>Install</b> and CursorPie wires it up for you. No extension? You get a normal download.</p>
+      <h1>Flows that just work.</h1>
+      <p class="hub-lead">Ready-made flows. Tap <b>Install</b> and you are done.</p>
       <div class="hub-status" id="hub-status" data-state="checking" role="status" aria-live="polite">
         <span class="dot" aria-hidden="true"></span>
         <span id="hub-status-text">Checking for CursorPie…</span>
@@ -117,40 +118,56 @@
 <footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
-      <div class="footer-brand">
-        <a href="../index.html" aria-label="CursorPie home"><img src="../assets/cursorpie-logo.png" alt="CursorPie"></a>
-        <p>A simple pie menu that stays close to your cursor and feels natural to use every day.</p>
-        <div class="footer-social">
-          <a class="icon-btn" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
-          <a class="icon-btn" href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener" aria-label="Report an issue" data-tip="Report an issue"><span class="icon" aria-hidden="true">&#xe5f4;</span></a>
-          <a class="icon-btn" href="../index.html#download" aria-label="Download" data-tip="Download"><span class="icon" aria-hidden="true">&#xe20c;</span></a>
-        </div>
-      </div>
-      <nav class="footer-col" aria-label="Learn">
+      <div class="footer-brand rv">
+                        <a href="../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
         <h4>Learn</h4>
         <ul>
-          <li><a href="../index.html?doc=docs/README.md"><span class="icon" aria-hidden="true">&#xe0e6;</span>Documentation</a></li>
-          <li><a href="../index.html?doc=docs/user/install.md"><span class="icon" aria-hidden="true">&#xe20c;</span>Installation</a></li>
-          <li><a href="../index.html?doc=docs/user/README.md"><span class="icon" aria-hidden="true">&#xe2dc;</span>User guide</a></li>
-          <li><a href="../flowhub/"><span class="icon" aria-hidden="true">&#xe2dc;</span>Flow Hub</a></li>
-          <li><a href="../index.html?doc=docs/user/configuration.md"><span class="icon" aria-hidden="true">&#xe434;</span>Configuration</a></li>
+          <li><a href="../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../flowhub/">Flow Hub</a></li>
+          <li><a href="../index.html?doc=docs/user/configuration.md">Configuration</a></li>
         </ul>
       </nav>
-      <nav class="footer-col" aria-label="Project">
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
         <h4>Project</h4>
         <ul>
-          <li><a href="../index.html?doc=CHANGELOG.md"><span class="icon" aria-hidden="true">&#xe1a0;</span>Changelog</a></li>
-          <li><a href="../index.html?doc=docs/user/known-issues.md"><span class="icon" aria-hidden="true">&#xe4e0;</span>Known issues</a></li>
-          <li><a href="../developer/"><span class="icon" aria-hidden="true">&#xe6a2;</span>Developers</a></li>
-          <li><a href="../developer/kanban/"><span class="icon" aria-hidden="true">&#xe5da;</span>Kanban board</a></li>
-          <li><a href="../index.html?doc=CONTRIBUTING.md"><span class="icon" aria-hidden="true">&#xe2a8;</span>Contributing</a></li>
-          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener"><span class="icon" aria-hidden="true">&#xe5f4;</span>Report an issue</a></li>
+          <li><a href="../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../developer/">Developers</a></li>
+          <li><a href="../developer/kanban/">Kanban board</a></li>
+          <li><a href="../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer-bottom">
-      <span><i class="icon" aria-hidden="true">&#xe40c;</i><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
-      <span><i class="icon" aria-hidden="true">&#xe2a8;</i><span>Made with Rust and egui · Inspired by Kando</span></span>
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
     </div>
   </div>
 </footer>

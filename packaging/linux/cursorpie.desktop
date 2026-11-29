@@ -2,7 +2,7 @@
 Type=Application
 Name=CursorPie
 GenericName=Pie menu
-Comment=Hold-to-open pie menu for the mouse or trackpad
+Comment=Pie menu for the mouse, keyboard or trackpad
 Exec=cursorpie
 Icon=cursorpie
 Terminal=false
