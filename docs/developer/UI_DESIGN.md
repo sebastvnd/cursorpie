@@ -451,7 +451,7 @@ at the very least change the display scaling once:
 - [ ] Use an image icon with a transparent background: no dark halo around it.
 - [ ] Icon picker, **Mine** page, with 100 or more images in the `icons` folder: scrolling stays smooth, tiles show a dot-dot-dot for a moment and then their image, and memory does not jump when the page opens.
 - [ ] Choose an image over 1000 px with **Image...**: the status bar says it was shrunk, the icon stays sharp, the original is untouched. Choose a text file renamed `.png`: the status bar says it cannot be read.
-- [ ] Welcome window (delete `welcome_shown`, or use the tray item): the five pages fit without scrolling at
+- [ ] Welcome window (`cargo tools user`, or delete `welcome_shown`, or use the tray item): the five pages fit without scrolling at
       the smallest card size, the page dots follow Back and Next, and Skip, Esc and Enter behave as the buttons say.
 - [ ] Welcome window, page 3: on a laptop the *Keyboard* circle is colored and says "Recommended for laptops", *Trackpad* is
       gray, and "Next" waits for a combination until *Keyboard* is turned off. On a desktop with no trackpad

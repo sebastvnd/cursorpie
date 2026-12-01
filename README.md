@@ -61,6 +61,7 @@ Get the latest ready-to-install build from [GitHub Releases](https://github.com/
 | **Windows 10/11** (recommended)         | [Setup installer](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-windows-setup.exe) · [ZIP bundle](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-windows.zip) |
 | **Ubuntu 24.04+** (x86_64)              | [Ubuntu package](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-ubuntu-24.04-x86_64.tar.gz)                                                                                               |
 | **Fedora 44** (x86_64)                  | [Fedora package](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-fedora-44-x86_64.tar.gz)                                                                                                  |
+| **Any Linux** (x86_64)                  | [AppImage](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-x86_64.AppImage) (`chmod +x`, then run it)                                                                                                                                                                            |
 |                                         |
 
 > [!NOTE]

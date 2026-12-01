@@ -9,6 +9,9 @@
 //! | stage | macOS: the app is copied out of the disk image next to the installed one; Linux: the program is unpacked from the archive next to the installed one; both are started once with `--selftest`; Windows: the Setup program is kept as it is |
 //! | swap | after CursorPie quit: macOS and Linux replace the old copy and start the new one (`APPLY_SCRIPT`); Windows runs Setup without wizard pages but with its progress window, which replaces the files and starts the new one |
 //!
+//! An AppImage is never updated in place (its program is inside a read-only mount of the file): the
+//! person is told to download the new AppImage ([`Blocker::AppImage`]).
+//!
 //! A Linux copy in a folder the person cannot write to (`install.sh` without `--user` puts it in
 //! `/usr/local/bin`) is updated too, when `pkexec` is there: the program is staged in the updates
 //! folder, and after CursorPie quit the swap asks for the administrator's password (`ROOT_SWAP`).
@@ -431,6 +434,9 @@ pub enum Blocker {
     NoPkexec(String),
     /// Linux: the program belongs to the system's package manager.
     PackageManaged(String),
+    /// Linux: the program runs from an AppImage (the file the person downloaded). Its program
+    /// is inside a read-only image, so the update is a new AppImage, not a swapped program.
+    AppImage(String),
     /// The releases have no package for this system.
     NoPackage(String),
 }
@@ -469,6 +475,9 @@ impl Blocker {
             ),
             Blocker::PackageManaged(path) => format!(
                 "{path} belongs to your system's package manager, which is the one to update it (for example apt or dnf). Or run ./install.sh --user to install CursorPie to ~/.local/bin, which it can update itself."
+            ),
+            Blocker::AppImage(file) => format!(
+                "This copy runs from the AppImage {file}, which an update cannot change from inside. Download the new CursorPie-x86_64.AppImage from the release page and replace that file (your settings are kept), or update it with AppImageUpdate."
             ),
             Blocker::NoPackage(system) => format!(
                 "The releases have no package for this system ({system}) yet, so there is nothing to install. The release page lists what exists."
@@ -974,6 +983,13 @@ pub struct InstallPlan {
     pub needs_password: bool,
 }
 
+/// The AppImage file this copy runs from, when it runs from one: the AppImage runtime sets
+/// `APPIMAGE` to the file itself (the program is inside a read-only mount of it). `None` for any
+/// other copy, and for an empty value.
+fn appimage_file(var: Option<&str>) -> Option<&str> {
+    var.map(str::trim).filter(|p| !p.is_empty())
+}
+
 /// Whether a program at `path` belongs to the system's package manager, which is the one to update
 /// it: a program there is never replaced behind its back.
 fn package_managed(path: &Path) -> bool {
@@ -999,6 +1015,12 @@ fn package_managed(path: &Path) -> bool {
 /// The [`Blocker`] that says why this copy is not updated in place.
 pub fn install_check() -> Result<InstallPlan, Blocker> {
     let os = platform::OS;
+    // an AppImage runs from a read-only mount: nothing there can be replaced, so say so first
+    if os == Os::Linux
+        && let Some(file) = appimage_file(std::env::var("APPIMAGE").ok().as_deref())
+    {
+        return Err(Blocker::AppImage(file.to_string()));
+    }
     let exe = std::env::current_exe().map_err(|_| Blocker::UnknownPath)?;
     let local = std::env::var("LOCALAPPDATA").ok();
     let target = check_target(
@@ -1575,6 +1597,22 @@ mod tests {
     }
 
     #[test]
+    fn an_appimage_is_told_by_the_variable_its_runtime_sets() {
+        assert_eq!(
+            appimage_file(Some("/home/ann/Apps/CursorPie-x86_64.AppImage")),
+            Some("/home/ann/Apps/CursorPie-x86_64.AppImage")
+        );
+        assert_eq!(appimage_file(Some("")), None);
+        assert_eq!(appimage_file(Some("  ")), None);
+        assert_eq!(appimage_file(None), None);
+        let why = Blocker::AppImage("/home/ann/Apps/CursorPie-x86_64.AppImage".into());
+        assert!(
+            why.explain()
+                .contains("/home/ann/Apps/CursorPie-x86_64.AppImage")
+        );
+    }
+
+    #[test]
     fn a_program_of_the_package_manager_is_never_replaced_by_an_update() {
         assert!(package_managed(Path::new("/usr/bin/cursorpie")));
         assert!(package_managed(Path::new("/bin/cursorpie")));
@@ -1902,6 +1940,7 @@ mod tests {
             Blocker::FolderNotWritable("/Applications".into()),
             Blocker::NoPkexec("/usr/local/bin".into()),
             Blocker::PackageManaged("/usr/bin/cursorpie".into()),
+            Blocker::AppImage("/home/ann/Apps/CursorPie-x86_64.AppImage".into()),
             Blocker::NoPackage("Linux aarch64".into()),
         ];
         for (i, a) in all.iter().enumerate() {

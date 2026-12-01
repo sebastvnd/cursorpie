@@ -47,7 +47,7 @@
 //!
 //! ## Platform
 //!
-//! macOS (11 or later), Windows (10 1809 or later) and Linux (X11 sessions). Other targets build
+//! macOS (11 or later), Windows (10 1809 or later) and Linux (X11 and Wayland). Other targets build
 //! against a do-nothing stub backend so the portable code can be unit tested there; see [`platform`].
 //! The Windows port is described in `docs/developer/WINDOWS_MIGRATION.md`, the Linux one in
 //! `docs/developer/LINUX_MIGRATION.md`.

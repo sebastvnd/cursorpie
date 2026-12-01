@@ -23,18 +23,35 @@
             if (next) next.disabled = rail.scrollLeft >= max;
         };
         var go = function (dir) {
-            var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            rail.scrollBy({ left: dir * step(), behavior: smooth ? "smooth" : "auto" });
+            var smooth = !window.matchMedia("(prefers-reduced-motion: reduce)")
+                .matches;
+            rail.scrollBy({
+                left: dir * step(),
+                behavior: smooth ? "smooth" : "auto",
+            });
         };
-        if (prev) prev.addEventListener("click", function () { go(-1); });
-        if (next) next.addEventListener("click", function () { go(1); });
+        if (prev)
+            prev.addEventListener("click", function () {
+                go(-1);
+            });
+        if (next)
+            next.addEventListener("click", function () {
+                go(1);
+            });
         rail.addEventListener("scroll", update, { passive: true });
         rail.addEventListener("keydown", function (e) {
             if (e.target !== rail) return;
-            if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
-            if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+            if (e.key === "ArrowRight") {
+                e.preventDefault();
+                go(1);
+            }
+            if (e.key === "ArrowLeft") {
+                e.preventDefault();
+                go(-1);
+            }
         });
-        if ("ResizeObserver" in window) new ResizeObserver(update).observe(rail);
+        if ("ResizeObserver" in window)
+            new ResizeObserver(update).observe(rail);
         update();
     }
 })();

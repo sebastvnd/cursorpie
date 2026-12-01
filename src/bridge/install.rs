@@ -183,13 +183,25 @@ pub fn install(exe: &Path) -> Report {
 
 /// Registers the host for the running executable.
 pub fn install_current() -> Report {
-    match std::env::current_exe() {
+    match running_program() {
         Ok(exe) => install(&exe),
         Err(e) => Report {
             registered: Vec::new(),
             errors: vec![format!("cannot tell where CursorPie is: {e}")],
         },
     }
+}
+
+/// The file that starts CursorPie again: the AppImage file itself for an AppImage (its program is in
+/// a temporary mount that is gone after the program quits), the running executable otherwise.
+fn running_program() -> std::io::Result<PathBuf> {
+    #[cfg(target_os = "linux")]
+    if let Ok(p) = std::env::var("APPIMAGE")
+        && !p.trim().is_empty()
+    {
+        return Ok(PathBuf::from(p));
+    }
+    std::env::current_exe()
 }
 
 fn install_with(os: Os, exe: &Path, home: &Path, config_home: &Path) -> Report {

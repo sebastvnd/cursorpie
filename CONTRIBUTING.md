@@ -59,14 +59,16 @@ links in `README.md` and `docs/user/install.md` point to this repository's lates
 | macOS | a disk image | `scripts/make-dmg.sh` | `target/bundle/CursorPie-<version>-<arch>.dmg` |
 | Windows | the app and the Setup wizard | `scripts\package-windows.ps1` | `target/bundle/CursorPie-windows.zip`, plus `CursorPie-<version>-setup.exe` if Inno Setup 6 is installed |
 | Linux | the app | `scripts/package-linux.sh` | `target/bundle/cursorpie-<version>-linux-<arch>.tar.gz` |
+| Linux (AppImage) | the app | `scripts/package-appimage.sh` | `target/bundle/CursorPie-<version>-x86_64.AppImage` |
 | other Unix | to run the tests | `cargo test` | no app: it builds the do-nothing stub |
 | any OS | to type-check the Windows backend | `cargo check --features check-windows` | no binary |
 
 GitHub Actions runs these package scripts automatically on pull requests, pushes to `main`, version tags
 (`v*`) and manual workflow runs. Each run publishes short-lived artifacts under **Actions → the workflow run →
 Artifacts**. When a `v*` tag is pushed, a final job also attaches ready-to-install assets to the GitHub Release:
-a universal macOS `.dmg`, a Windows `.zip` and Setup `.exe`, and separate Linux `.tar.gz` packages built on
-Ubuntu 24.04 and Fedora 44. The stable asset names are linked from `README.md` and `docs/user/install.md`. Linux
+a universal macOS `.dmg`, a Windows `.zip` and Setup `.exe`, separate Linux `.tar.gz` packages built on
+Ubuntu 24.04 and Fedora 44, and a Linux `CursorPie-x86_64.AppImage` built on Ubuntu 22.04 (the in-app update never
+replaces an AppImage, see `Blocker::AppImage`). The stable asset names are linked from `README.md` and `docs/user/install.md`. Linux
 archives are built for x86_64; the macOS disk image contains both Apple silicon and Intel binaries.
 
 Build on the target OS to exercise its native desktop integration. CI compiles and packages each supported
@@ -126,6 +128,7 @@ package (standard library only, never part of the app) and behave the same on ma
 | `cargo tools zip` | packs the project into a `.zip`, excluding `target/`, `.git/`, files larger than 10 MiB, common video formats and `.gif` files (`-o FILE`, `--list`, `--no-git`) |
 | `cargo tools info` | prints the facts a bug report needs: OS, desktop session, tool versions |
 | `cargo tools install` | Linux, any distribution: installs the libraries with its package manager, builds and installs CursorPie (`--dry-run`, `--pm NAME`, `--system`, `--no-deps`, see the prerequisites above) |
+| `cargo tools user` | starts the **release build** with a new, empty home folder (`target/user/home`), so you see what a person who has just installed CursorPie sees: no config, the default pie, the welcome guide. `cargo run` is the program with *your* settings; this is the program as a new user meets it. `--keep` carries on as the same user, `--clean` removes the folder, `--debug`, `--no-build`, `--dry-run`, `-- ARGS` for the program. Your own home folder is never touched; system permissions, browsers and the update check are not simulated. It also keeps **named users** like a Unix system, for people who are not new: `user add NAME` (`--from USER`, `--from-me`, `--config FILE`), `del`, `list`, `run NAME` (`--fresh`), `reset`, `rename`, `path`, `info` |
 | `cargo tools kanban` | the work board of the project, kept in Git: Backlog, In Progress, Done, In Evaluation (`add`, `move`, `note`, `rm`, `list`, `show`, `board`, `check`; `--commit` commits the change), see below |
 
 `cargo tools zip` applies the 10 MiB limit to **each individual file**, not to the ZIP as a
@@ -169,6 +172,17 @@ free number (the file name and nothing else), then run `cargo tools kanban board
 The hooks run `cargo tools ci --quick` before a commit, check the subject of the message, and run `cargo tools ci`
 before a push. They are a convenience: `--no-verify` skips them once, and CI runs the same command, so CI has the
 last word. A branch without a pull request does not start CI: open a draft pull request when you want it.
+
+### Trying it as a new user
+
+`cargo run` is CursorPie with your own settings. To see what a person who has just installed it sees (no config, the
+default pie, the welcome guide), run `cargo tools user`: it starts the release build with an empty home folder under
+`target/user/`, and never touches your own. `--keep` carries on as the same user, `--clean` removes the folder. For
+people who are *not* new (a month of use, a big configuration, the data of the last version) keep named users:
+`cargo tools user add ann --from-me`, `cargo tools user run ann`, `cargo tools user list`, `del`, `reset`.
+What it covers and what it cannot (system permissions, browsers, the update check) is in
+[docs/developer/USER.md](docs/developer/USER.md). Do this before a release and after a change to the defaults,
+the welcome guide or the first start.
 
 ### What `cargo tools ci` runs
 
@@ -368,7 +382,7 @@ kanban/        the work board (cards and the generated BOARD.md), see "The kanba
 diag/          the diagnostic log (`CURSORPIE_DEBUG=1`): a crate of its own, no dependencies, see docs/DEBUGGING.md
 .githooks/     Git hooks that call the tools (turned on with `cargo tools hooks install`)
 .github/       the CI workflow and the pull request template
-scripts/       packaging: bundle.sh and make-dmg.sh (macOS), package-windows.ps1, package-linux.sh; ci-fingerprint.sh (what CI may skip)
+scripts/       packaging: bundle.sh and make-dmg.sh (macOS), package-windows.ps1, package-linux.sh, package-appimage.sh; ci-fingerprint.sh (what CI may skip)
 installer/     Inno Setup script of the Windows Setup wizard
 packaging/     Linux desktop entry
 assets/       app icons for macOS, Windows and Linux; logos, fonts and the editable brand artwork

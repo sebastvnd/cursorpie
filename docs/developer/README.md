@@ -11,6 +11,7 @@ the Rust docs (`cargo docs`): architecture, config format and step-by-step recip
 |---|---|
 | [DEBUGGING.md](../DEBUGGING.md) | The diagnostic log (`CURSORPIE_DEBUG=1`) and how to add log lines (the `diag/` crate) |
 | [UPDATES_TESTING.md](UPDATES_TESTING.md) | The manual checklist for the updater |
+| [USER.md](USER.md) | `cargo tools user`: run the release build as a person who has just installed it (empty home, welcome guide) and what that does not cover |
 | [PANELS.md](../PANELS.md) | The panel format and how to add a caller or a look |
 | [BROWSER_BRIDGE.md](BROWSER_BRIDGE.md) | How the browser extension talks to the app |
 | [OPEN_URL_CHOICE.md](OPEN_URL_CHOICE.md) | The "new window / page that is open" choice of Open URL slices |

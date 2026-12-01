@@ -116,7 +116,7 @@ What exists in the code today, what differs from the design below, and what was 
 | Extra mouse buttons in a side-button mode (Appendix B) | X buttons 10 to 20 are buttons 5 to 15, grabbed only while a mode uses them; the mice come from `/proc/bus/input/devices` (`platform/linux/inputdev.rs`) | not yet checked on real mice |
 | App icons | the `Icon=` of the desktop entry, found in the icon themes (`platform/linux/icontheme.rs`); PNG is read directly, SVG through `rsvg-convert` when it is installed | the lookup is tested with files on disk; not yet checked on a real desktop |
 | Window hints, XShape fallback | none; the window uses winit's defaults | not done yet |
-| Packages | a tarball with `install.sh` | `.deb`, `.rpm`, AppImage not done |
+| Packages | a tarball with `install.sh`, an AppImage (`scripts/package-appimage.sh`) | `.deb`, `.rpm` not done |
 
 **Not built:** the tray, keyboard-layout labels, the XShape
 fallback for a missing compositor, the `--doctor` report, Flatpak.

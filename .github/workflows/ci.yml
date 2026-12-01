@@ -270,6 +270,42 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  # One file for every distribution: no archive to unpack and no install script. Built on Ubuntu 22.04
+  # (an older glibc than the 24.04 package), so the image starts on more systems. The in-app update does
+  # not replace an AppImage (`Blocker::AppImage` in src/update/install.rs): a new release is a new file.
+  package-linux-appimage:
+    name: Package Linux AppImage (x86_64)
+    needs: changes
+    if: needs.changes.outputs.skip_build != 'true'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libx11-dev libxi-dev libxtst-dev libxrandr-dev
+      - name: Build AppImage
+        run: scripts/package-appimage.sh
+      - name: Prepare AppImage release asset name
+        run: |
+          version=$(sed -nE 's/^version = "([^"]+)"/\1/p' Cargo.toml | head -n1)
+          cp "target/bundle/CursorPie-$version-x86_64.AppImage" target/bundle/CursorPie-x86_64.AppImage
+      # `--appimage-extract-and-run` unpacks to a temporary folder, so this needs no FUSE on the runner.
+      - name: Packaged program starts
+        run: |
+          chmod +x target/bundle/CursorPie-x86_64.AppImage
+          target/bundle/CursorPie-x86_64.AppImage --appimage-extract-and-run --selftest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CursorPie-linux-appimage-x86_64
+          path: target/bundle/CursorPie-x86_64.AppImage
+          if-no-files-found: error
+          retention-days: 30
+
   package-linux-fedora:
     name: Package Linux (Fedora 44 x86_64)
     needs: changes
@@ -592,6 +628,7 @@ jobs:
       - package-windows
       - package-linux-ubuntu
       - package-linux-fedora
+      - package-linux-appimage
       - package-devlog-macos
       - package-devlog-windows
       - package-devlog-linux-ubuntu
@@ -619,6 +656,7 @@ jobs:
           for name in CursorPie-macos-universal.dmg CursorPie-macos-universal.dmg.sha256 \
                       CursorPie-windows-setup.exe CursorPie-windows.zip \
                       CursorPie-ubuntu-24.04-x86_64.tar.gz CursorPie-fedora-44-x86_64.tar.gz \
+                      CursorPie-x86_64.AppImage \
                       CursorPie-devlog-macos-universal.dmg CursorPie-devlog-macos-universal.dmg.sha256 \
                       CursorPie-devlog-windows-setup.exe CursorPie-devlog-windows.zip \
                       CursorPie-devlog-ubuntu-24.04-x86_64.tar.gz CursorPie-devlog-fedora-44-x86_64.tar.gz \
@@ -676,6 +714,7 @@ jobs:
       - package-windows
       - package-linux-ubuntu
       - package-linux-fedora
+      - package-linux-appimage
       - package-devlog-macos
       - package-devlog-windows
       - package-devlog-linux-ubuntu
@@ -712,7 +751,8 @@ jobs:
       - name: Seal the packages
         if: >-
           needs.package-macos.result == 'success' && needs.package-windows.result == 'success' &&
-          needs.package-linux-ubuntu.result == 'success' && needs.package-linux-fedora.result == 'success'
+          needs.package-linux-ubuntu.result == 'success' && needs.package-linux-fedora.result == 'success' &&
+          needs.package-linux-appimage.result == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: ci-ok-build-${{ needs.changes.outputs.build }}

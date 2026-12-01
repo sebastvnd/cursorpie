@@ -24,6 +24,7 @@ platform job succeeds.
 | Windows 10 (1809) / 11 | [CursorPie-windows-setup.exe](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-windows-setup.exe) (installer) or [CursorPie-windows.zip](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-windows.zip) | Stable |
 | Ubuntu 24.04+ (x86_64) | [CursorPie-ubuntu-24.04-x86_64.tar.gz](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-ubuntu-24.04-x86_64.tar.gz) | X11 pre-stable, Wayland experimental |
 | Fedora 44 (x86_64) | [CursorPie-fedora-44-x86_64.tar.gz](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-fedora-44-x86_64.tar.gz) | X11 pre-stable, Wayland experimental |
+| Any Linux distribution (x86_64) | [CursorPie-x86_64.AppImage](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-x86_64.AppImage) | X11 pre-stable, Wayland experimental |
 
 The macOS CI build has an ad-hoc signature and is not notarized; the Windows CI binaries are not code-signed. macOS may
 need **right-click > Open** on first launch and Windows SmartScreen may show a warning. The release page also has the
@@ -160,6 +161,29 @@ sign in, with no question. CursorPie restarts by itself and your settings are ke
 
 Linux support levels: **X11 is pre-stable, Wayland is experimental.** The full picture, including what each Wayland
 compositor can do, is in [CursorPie on Linux](linux.md). You do not need development packages for the ready-made archives.
+
+**AppImage (any distribution, nothing to install).** One file that runs as it is:
+
+```sh
+chmod +x CursorPie-x86_64.AppImage
+./CursorPie-x86_64.AppImage           # or double-click it in your file manager
+```
+
+Keep the file where you want it (for example `~/Applications`); to remove CursorPie, delete it. Your settings are not
+in the file but in `~/.config/cursorpie`, so they are kept when you replace it with a newer one. Things to know:
+
+- An AppImage needs FUSE 2 on older systems. If it does not start, install it (Ubuntu 22.04:
+  `sudo apt install libfuse2`; Ubuntu 24.04: `sudo apt install libfuse2t64`; Fedora: `sudo dnf install fuse-libs`), or run it
+  without FUSE: `./CursorPie-x86_64.AppImage --appimage-extract-and-run`.
+- It does not add an entry to your applications menu by itself. Tools such as AppImageLauncher or Gear Lever do that
+  when you open the file; or use the tarball below.
+- **Start at login** (Settings > General) starts this very file, so do not move it afterwards without turning the
+  switch off and on again.
+- **It is not updated from Settings > About.** The AppImage is a read-only image, so CursorPie cannot replace it from
+  inside: download the new `CursorPie-x86_64.AppImage` from the release page and replace the file.
+- It does not install the udev rule that Wayland needs (that takes root) or the GNOME extension. Both are inside the
+  image: `./CursorPie-x86_64.AppImage --appimage-extract 'usr/share/cursorpie/*'` unpacks them to `squashfs-root/`, and
+  [CursorPie on Linux](linux.md) says what to do with them.
 
 **Install a ready-made build.** Download the archive for your distribution, extract it and run the installer:
 

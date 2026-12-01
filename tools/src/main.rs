@@ -19,6 +19,7 @@
 //! | `zip` | `zip.rs` | packs the project into a `.zip`, excluding `target/`, `.git/`, files larger than 10 MiB, video formats and `.gif` files |
 //! | `info` | `info.rs` | prints the facts a bug report needs (OS, session, tool versions) |
 //! | `install` | `install.rs` | Linux, any distribution: installs the libraries, builds and installs CursorPie |
+//! | `user` | `user.rs` | starts the release build with an empty home folder (what a person who has just installed CursorPie sees), and keeps named test users like a Unix system: `add`, `del`, `list`, `run`, `reset`, `rename`, `path`, `info` |
 //! | `kanban` | `kanban.rs` | the work board kept in Git: Backlog, In Progress, Done, In Evaluation |
 //!
 //! The tools use only the standard library, so they build in seconds and work on every OS the
@@ -41,6 +42,7 @@ mod lint;
 mod logview;
 mod sha256;
 mod stamp;
+mod user;
 mod zip;
 
 use std::ffi::OsString;
@@ -106,6 +108,36 @@ Commands:
       --udev | --no-udev         install the udev rule of Wayland sessions (default: on Wayland)
       -y, --yes                  do not ask before each command
       --dry-run                  print every step and do none of them
+  user [options] [-- APP ARGS]
+                               start CursorPie the way a person who has just installed it meets it:
+                               the release build, with a new empty home folder (target/user/home),
+                               so there is no config, no profiles and the welcome guide opens. Your own
+                               home folder and settings are not touched; `cargo run` is the program as
+                               you know it, this is the program as a new user does
+      --keep                     do not empty the new user's folder first: the same user, a day later
+      --clean                    remove the new user's folder and stop
+      --debug                    build and start the debug build (compiles faster, runs slower)
+      --no-build                 start the program that is already built
+      --dir PATH                 another folder for the new user (only ever emptied when this tool made it)
+      --ignore-running           start even if a copy of CursorPie is running (it will hand over and exit)
+      --dry-run                  print what would be done and do none of it
+      -- ARGS                    everything after -- goes to CursorPie itself
+  user COMMAND NAME            named test users, like a Unix system: people who are not new (a month of
+                               use, a big configuration, a copy of your own data). Each lives in
+                               target/accounts/NAME and keeps its data between runs
+      add NAME [--from USER | --from-me | --config FILE] [--note TEXT]
+                                 make a user: empty, or with a copy of another user's data, of your own
+                                 data folder, or with FILE as its config.json (aliases: useradd)
+      del NAME... | --all        remove users and their data (aliases: rm, userdel)
+      list                       who there is: made, last run, runs, data (alias: ls)
+      run NAME [--fresh]         start the program as that user; --fresh empties its data first;
+                                 takes --debug, --no-build, --ignore-running, -- ARGS (alias: su)
+      reset NAME                 empty the user's data and keep the user
+      rename OLD NEW             give a user another name (alias: mv)
+      path NAME [--support]      print the home folder, or the data folder, for scripts
+      info NAME                  what is known about the user and what its data holds (aliases: id, show)
+      --accounts DIR             another folder for the users
+      --dry-run                  print what would be done and do none of it (every command takes it)
   kanban [command]             the work board of the project, kept in Git (kanban/): columns Backlog,
                                In Progress, Done and In Evaluation. No command prints the board
       list [STATUS]              print the board, or one column of it
@@ -155,6 +187,8 @@ enum Task {
     Info,
     /// Install the libraries, build and install CursorPie (Linux).
     Install(install::Options),
+    /// Start the program as a new user.
+    User(user::Options),
     /// Work with the kanban board.
     Kanban(kanban::Command),
 }
@@ -193,6 +227,7 @@ fn parse_command<I: IntoIterator<Item = String>>(args: I) -> Result<Task, String
         "info" if rest.is_empty() => Ok(Task::Info),
         "info" => Err("info takes no arguments".into()),
         "install" => install::parse_args(rest).map(Task::Install),
+        "user" => user::parse_args(rest).map(Task::User),
         "kanban" => kanban::parse_args(rest).map(Task::Kanban),
         other => Err(format!("unknown command '{other}'")),
     }
@@ -283,6 +318,7 @@ fn run(root: &Path, task: Task) -> Result<ExitCode, String> {
         Task::Zip(options) => zip::run(root, &options),
         Task::Info => Ok(info::run(root)),
         Task::Install(options) => install::run(root, &options),
+        Task::User(options) => user::run(root, &options),
         Task::Kanban(command) => kanban::run(root, &command),
     }
 }
@@ -378,6 +414,20 @@ mod tests {
                 commit: false
             }))
         );
+        assert_eq!(parse(&["user"]), Ok(Task::User(user::Options::default())));
+        assert!(matches!(
+            parse(&["user", "--keep", "--", "--selftest"]),
+            Ok(Task::User(o)) if o.keep && o.app_args == ["--selftest"]
+        ));
+        assert!(matches!(
+            parse(&["user", "add", "ann", "--from-me"]),
+            Ok(Task::User(o)) if matches!(o.cmd, user::Cmd::Add { seed: user::Seed::Me, .. })
+        ));
+        assert!(matches!(
+            parse(&["user", "run", "ann", "--fresh", "--", "--selftest"]),
+            Ok(Task::User(o)) if o.app_args == ["--selftest"]
+                && matches!(o.cmd, user::Cmd::Run { fresh: true, .. })
+        ));
         assert!(matches!(parse(&["zip", "--list"]), Ok(Task::Zip(o)) if o.list));
         assert!(matches!(parse(&["clean-logs", "--all"]), Ok(Task::CleanLogs(o)) if o.keep == 0));
         assert_eq!(parse(&["diag"]), Ok(Task::Diag(None)));
@@ -411,6 +461,15 @@ mod tests {
         assert!(parse(&["info", "x"]).is_err());
         assert!(parse(&["zip", "--fast"]).is_err());
         assert!(parse(&["clean-logs", "--keep"]).is_err());
+        assert!(parse(&["user", "--fast"]).is_err());
+        assert!(parse(&["user", "--clean", "--keep"]).is_err());
+        assert!(parse(&["user", "add"]).is_err(), "a name is needed");
+        assert!(
+            parse(&["user", "add", "Ann"]).is_err(),
+            "a name is lowercase"
+        );
+        assert!(parse(&["user", "del"]).is_err());
+        assert!(parse(&["user", "fly", "ann"]).is_err());
         assert!(parse(&["kanban", "plan"]).is_err());
         assert!(parse(&["kanban", "move", "3"]).is_err());
     }

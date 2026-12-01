@@ -54,6 +54,7 @@ CursorPie tells you why, in the About tab (and in the update sheet), and what to
 | Runs from another folder than Setup's (Windows) | an unzipped download, or a folder Setup did not make | run `CursorPie-windows-setup.exe` once |
 | You cannot write to the folder | macOS or Linux, a folder you do not own | move CursorPie to a folder you own, or update as an administrator |
 | Needs `pkexec` (Linux) | the folder is root's and polkit is not installed | install polkit, or `./install.sh --user` |
+| Runs from an AppImage (Linux) | the program is inside the read-only AppImage file (`$APPIMAGE` is set) | download the new `CursorPie-x86_64.AppImage` from the release page and replace the file |
 | Belongs to the package manager (Linux) | the program is under `/usr/bin`, `/usr/lib` and the like | update with `apt`/`dnf`, or `./install.sh --user` |
 | No package for this system | the release has none for this architecture | the release page lists what exists |
 | The release is still being published | its files are not all there yet | try again in a few minutes |

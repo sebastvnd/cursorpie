@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+## 0.10.2
+
+- **New: named users in `cargo tools user`, like on a Unix system.** The new user that `cargo tools user` starts is new every time;
+  a developer also needs people who are not: the one who has used the last version for a month, the one with a big
+  configuration, a copy of their own data. `user add NAME` makes a user (empty, or `--from USER` for a copy of
+  another user's data, `--from-me` for a copy of your own data folder, `--config FILE` to start from one `config.json`),
+  `user run NAME` starts the program as that user and keeps its data between runs (`--fresh` starts over first),
+  and `list`, `info`, `reset`, `rename`, `path` (for scripts) and `del` (one user, several, or `--all`) manage them; the
+  verbs of `useradd`, `userdel`, `su`, `ls` and `id` work as aliases. A user lives in `target/accounts/NAME`
+  (`--accounts DIR` moves it) and is only ever removed when this tool made it. Plain `cargo tools user` works as
+  before. See `docs/developer/USER.md`.
+
+- **New: `cargo tools user`, the program as a new user meets it.** `cargo run` starts CursorPie with the developer's
+  own settings. `cargo tools user` builds the release build and starts it with a new, empty home folder
+  (`target/user/home`), so there is no config, the default pie and the welcome guide opens; the real home folder is
+  never touched. `--keep` carries on as the same user, `--clean` removes the folder, `--debug`, `--no-build`,
+  `--dry-run` and `-- ARGS` are there too. See `docs/developer/USER.md` for what it covers and what it does not.
+
+- **New: an AppImage for Linux.** Every release now has `CursorPie-x86_64.AppImage`, one file for any x86_64
+  distribution: `chmod +x` and run it, nothing to unpack or install. `scripts/package-appimage.sh` builds it (the CI job
+  `package-linux-appimage` does it on Ubuntu 22.04, tries it with `--selftest` and attaches it to the release, with its
+  `.sha256`). An AppImage is not updated from Settings > About, because its program is inside a read-only image: the
+  update sheet says to download the new file (`Blocker::AppImage`). The browser extension's native messaging host now
+  points at the AppImage file, not at its temporary mount, which is gone when the program quits. Guide:
+  `docs/user/install.md`.
+
 ## 0.10.1
 
 - **Changed: the pie of a new install is a rounded octagon.** The default shape is now *Custom* with 8 sides, corners

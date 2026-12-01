@@ -289,10 +289,14 @@ main,
 }
 .btn:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 :root[data-theme="dark"] .btn:hover {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 .btn:active {
     transform: translate(3px, 3px);
@@ -316,10 +320,14 @@ main,
 }
 :root[data-theme="dark"] .btn-lime {
     border-color: #14110f;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 :root[data-theme="dark"] .btn-lime:hover {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 .btn-ghost {
     background: transparent;
@@ -332,10 +340,14 @@ main,
     background: transparent;
     color: #f6f2e8;
     border-color: #f6f2e8;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 .btn-ghost-light:hover {
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 .pill {
     display: inline-flex;
@@ -1301,7 +1313,9 @@ main,
     background: #14110f;
     color: #f6f2e8;
     border-color: #f6f2e8;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 :root:not([data-theme="dark"]) .c-ink {
     border-color: #14110f;
@@ -1337,7 +1351,9 @@ main,
 .app-tabs span.on {
     background: #fff;
     transform: translateY(-3px);
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.04);
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.06),
+        0 4px 14px rgba(0, 0, 0, 0.04);
 }
 .app-slices {
     display: flex;
