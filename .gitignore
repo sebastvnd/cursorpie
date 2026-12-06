@@ -3,3 +3,6 @@
 *.af
 *.DS_Store
 node_modules/
+
+# Moor assistant state (ledger and checkpoints)
+.moor/
