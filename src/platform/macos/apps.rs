@@ -517,9 +517,14 @@ const OVER_FULL_SCREEN_BITS: usize = CB_CAN_JOIN_ALL_SPACES
     | CB_IGNORES_CYCLE;
 
 /// What a window that is not shown over a full-screen app has: the bits of
-/// [`over_full_screen_behavior`] are taken away again.
+/// [`over_full_screen_behavior`] are taken away again, and `MoveToActiveSpace` is set.
+///
+/// Without that bit the card (Settings, welcome) stayed in the Space it was last in, and activating
+/// the app to raise it switched the person to that Space: the pie was called in Space 3 and Space
+/// 1 appeared. With it the card is ordered in on the Space that is shown. (`CanJoinAllSpaces` is
+/// among the bits taken away, so the two never meet.)
 fn normal_behavior(current: usize) -> usize {
-    current & !OVER_FULL_SCREEN_BITS
+    (current & !OVER_FULL_SCREEN_BITS) | CB_MOVE_TO_ACTIVE_SPACE
 }
 
 #[cfg(test)]
@@ -586,6 +591,26 @@ mod full_screen_tests {
     fn settings_gives_the_over_full_screen_bits_back() {
         let b = normal_behavior(over_full_screen_behavior(0));
         assert_eq!(b & OVER_FULL_SCREEN_BITS, 0);
+    }
+
+    #[test]
+    fn settings_opens_in_the_space_the_person_is_in() {
+        // Without this bit the card stays in the Space it was last in, and activating the app
+        // (`raise_own_window`) switches the person to that Space.
+        let b = normal_behavior(over_full_screen_behavior(0));
+        assert_ne!(b & CB_MOVE_TO_ACTIVE_SPACE, 0);
+        assert_eq!(
+            b & CB_CAN_JOIN_ALL_SPACES,
+            0,
+            "the two bits exclude each other"
+        );
+    }
+
+    #[test]
+    fn the_pie_drops_the_move_to_active_space_bit_again() {
+        let b = over_full_screen_behavior(normal_behavior(0));
+        assert_eq!(b & CB_MOVE_TO_ACTIVE_SPACE, 0);
+        assert_ne!(b & CB_CAN_JOIN_ALL_SPACES, 0);
     }
 
     #[test]

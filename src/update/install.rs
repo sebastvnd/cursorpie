@@ -426,6 +426,10 @@ pub enum Blocker {
     Replaced,
     /// Windows: the program runs from this folder, not from the one Setup installs to.
     OtherFolder(String),
+    /// Windows: the program is the administrator install in `%ProgramFiles%` (*Reinstall as
+    /// administrator*). Its files need administrator rights, so the swap is not done in place; a
+    /// newer copy offers to update it (`admin::settle`).
+    AdminInstall(String),
     /// Windows: `LOCALAPPDATA` is not set.
     NoProfileFolder,
     /// The folder of the program cannot be written to (macOS, or Linux without `pkexec`).
@@ -463,6 +467,9 @@ impl Blocker {
             }
             Blocker::OtherFolder(folder) => format!(
                 "This copy runs from {folder}, not from the folder that Setup installs to. Run CursorPie-windows-setup.exe from the release page once; after that CursorPie updates itself."
+            ),
+            Blocker::AdminInstall(folder) => format!(
+                "CursorPie is installed as administrator in {folder}, and replacing those files needs administrator rights, so it does not update itself there. Download CursorPie-windows-setup.exe from the release page and run it, then start CursorPie: the new version asks whether to update the installed one (Windows asks for your permission, and your settings are kept)."
             ),
             Blocker::NoProfileFolder => {
                 "Windows did not tell CursorPie where your program folder is (LOCALAPPDATA is not set), so it cannot find its installed copy. Run CursorPie-windows-setup.exe from the release page.".to_string()
@@ -1028,7 +1035,21 @@ pub fn install_check() -> Result<InstallPlan, Blocker> {
         &exe.to_string_lossy(),
         local.as_deref(),
         same_install_path,
-    )?;
+    )
+    .map_err(|why| match why {
+        // the administrator install lives in %ProgramFiles%: say so, not "run Setup once"
+        Blocker::OtherFolder(folder)
+            if os == Os::Windows
+                && platform::admin_mode().installed
+                && folder
+                    .replace('/', "\\")
+                    .to_lowercase()
+                    .contains("\\program files") =>
+        {
+            Blocker::AdminInstall(folder)
+        }
+        other => other,
+    })?;
     let os_release = fs::read_to_string("/etc/os-release").unwrap_or_default();
     let arch = std::env::consts::ARCH;
     if asset_name(os, arch, &os_release).is_none() {
@@ -1936,6 +1957,7 @@ mod tests {
             Blocker::Translocated,
             Blocker::Replaced,
             Blocker::OtherFolder(r"C:\Users\Ann\Downloads\CursorPie".into()),
+            Blocker::AdminInstall(r"C:\Program Files\CursorPie".into()),
             Blocker::NoProfileFolder,
             Blocker::FolderNotWritable("/Applications".into()),
             Blocker::NoPkexec("/usr/local/bin".into()),

@@ -31,6 +31,8 @@ Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item "target\release\cursorpie.exe" (Join-Path $stage "cursorpie.exe")
 Copy-Item LICENSE, README.md $stage
+# Help for "Windows blocked it" (Smart App Control): it must sit outside the exe, which is what gets blocked.
+Copy-Item (Join-Path "packaging\windows" "*") $stage
 
 $zip = Join-Path $out "CursorPie-windows.zip"
 Remove-Item -Force $zip -ErrorAction SilentlyContinue

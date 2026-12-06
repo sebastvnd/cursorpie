@@ -151,6 +151,10 @@ pub struct App {
 
     // settings
     pub settings_open: bool,
+    /// Settings was opened from the pie (Space or the hold), so the person wants the pie back at
+    /// once: the daily update offer is not put over it, and a check that ends meanwhile offers
+    /// nothing either. The next opening from the menu bar offers it. Cleared when Settings closes.
+    pub settings_from_pie: bool,
     pub quitting: bool,
     /// The quit confirmation sheet is showing: Settings has unsaved changes and the user asked to
     /// quit. See [`crate::ui::settings`] (`quit_dialog`).
@@ -292,6 +296,7 @@ impl App {
             last_tick: Instant::now(),
             preview_until: None,
             settings_open: false,
+            settings_from_pie: false,
             quitting: false,
             confirm_quit: false,
             confirm_discard: false,

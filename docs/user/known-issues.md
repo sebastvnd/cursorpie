@@ -69,6 +69,15 @@ What does not work yet, or works differently, grouped by system. Linux is split 
   `scripts\sign-local.ps1` signs your own build with a certificate you create and trusts it on your PC. That
   helps only the PCs that trust the certificate; it does not help other people's PCs. Building from source
   (`cargo build --release`) on the PC that will run it also avoids most "new file" detections.
+- **Windows blocks `cursorpie.exe` with Smart App Control (Windows 11) or SmartScreen.** Windows stops a new, unsigned
+  program before it starts, so CursorPie cannot show a message itself: you see a short error or nothing. The Windows zip
+  therefore has a help page next to the program: run `Fix-blocked-by-Windows.bat` (it opens `CursorPie-Windows-Help.html`
+  and the Windows Security page), or read `READ-ME-FIRST.txt`. Turning Smart App Control off cannot be undone without
+  resetting Windows, so the page says so before it shows the steps. A code signing certificate is the fix that lasts.
+  The Setup wizard reads the Smart App Control setting from the registry and, when it is on or in evaluation, shows a
+  note before it installs and offers to open the guide at the end. `Install-Block-Watcher.bat` (experimental, needs
+  administrator rights, not yet tested on a real PC) creates a Windows scheduled task that opens the guide when the
+  Code Integrity log records a block of `cursorpie.exe`; `Remove-Block-Watcher.bat` removes it again.
 - Only the middle button can be the trigger. Windows reports only the middle, back and forward buttons, so a
   mode can use only those two side buttons, and CursorPie cannot tell two mice apart, only mice with a different
   number of buttons.

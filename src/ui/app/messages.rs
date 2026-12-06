@@ -48,12 +48,19 @@ impl App {
             }
             Msg::PieBlocked { x, y, touch } => self.pie_blocked(ctx, x, y, touch),
             Msg::OpenSettings { x, y, about } => {
+                // every Msg::OpenSettings comes from the pie (Space or the hold): no update sheet over it
+                if !self.settings_open {
+                    self.settings_from_pie = true;
+                }
                 self.open_settings(ctx, egui::pos2(x as f32, y as f32), about);
             }
             Msg::UpdateOutcome { x, y, outcome } => {
                 self.open_settings(ctx, egui::pos2(x as f32, y as f32), true);
                 self.ed.update_offer = None;
                 self.ed.update_done = Some(outcome);
+                // Settings is open now, which turns the pie off: make sure it is in front, so a
+                // window that opened by itself (a login start) is never left hidden behind others
+                self.raise_settings(ctx, "update_outcome");
             }
             Msg::OpenWelcome { x, y } => self.open_welcome(ctx, egui::pos2(x as f32, y as f32)),
             Msg::Hover(h) => {

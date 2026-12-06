@@ -1,0 +1,11 @@
+CursorPie did not start, or Windows showed an error?
+
+1. Double-click Fix-blocked-by-Windows.bat.
+   It opens a short guide and the Windows Security page.
+2. Or open CursorPie-Windows-Help.html in your browser.
+
+Cause: Smart App Control (Windows 11) blocks programs that are new and
+unsigned. Turning it off is permanent: Windows does not let you turn it back
+on without a reset. The guide explains the choice.
+
+More: https://sebastvnd.github.io/cursorpie/index.html?doc=docs/user/known-issues.md

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fix: Settings opens in the Space you are in (macOS).** Pressing Space on the pie in another Space or workspace used to switch you back to the first Space, because the Settings window stayed in the Space it was last in. It now opens where you are, and the pie window gets its Space rules before it is shown.
+- **New: help when Windows blocks CursorPie.** Smart App Control and SmartScreen can stop the unsigned `cursorpie.exe`
+  before it starts, so it showed an error or nothing. The Windows zip now has `Fix-blocked-by-Windows.bat`, a help page
+  `CursorPie-Windows-Help.html` and `READ-ME-FIRST.txt`: they explain the cause and the steps, warn that turning Smart
+  App Control off is permanent, and open Windows Security. See `docs/user/known-issues.md`.
+  The Setup wizard also checks Smart App Control and, when it is on, shows a note and offers the guide at the end, and
+  the guide files are installed with the program. `Install-Block-Watcher.bat` is an experimental scheduled task that
+  opens the guide when Windows blocks `cursorpie.exe`.
+
 ## 0.10.2
 
 - **New: named users in `cargo tools user`, like on a Unix system.** The new user that `cargo tools user` starts is new every time;

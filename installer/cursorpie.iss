@@ -67,6 +67,10 @@ Name: "startup"; Description: "Start {#AppName} when I sign in to Windows"; Grou
 Source: "..\target\release\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+; The guide for the case that Windows (Smart App Control, SmartScreen) blocks cursorpie.exe: it must sit outside the exe.
+Source: "..\packaging\windows\CursorPie-Windows-Help.html"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\packaging\windows\READ-ME-FIRST.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\packaging\windows\Fix-blocked-by-Windows.bat"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
@@ -79,6 +83,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupA
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "Start {#AppName} now"; Flags: nowait postinstall skipifsilent
+; Offered only when Smart App Control is on or in evaluation (see SacIsOn in [Code]).
+Filename: "{app}\CursorPie-Windows-Help.html"; Description: "Open the guide about Windows Smart App Control"; Flags: shellexec postinstall skipifsilent; Check: SacIsOn
 ; The update that CursorPie installs by itself (src/update/install.rs) runs this Setup silently with
 ; /RESTARTAPP=1 and expects the new version to start when it is done. A silent run without that
 ; switch (a script, a deployment tool) starts nothing, as before.
@@ -87,9 +93,36 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser skipifnotsilent; Ch
 [Code]
 var
   AdminNotePage: TOutputMsgWizardPage;
+  SacNotePage: TOutputMsgWizardPage;
+
+// State of Smart App Control (Windows 11): 0 off, 1 on, 2 evaluation, -1 unknown (older Windows, or no value).
+// It is read from HKLM, which needs no administrator rights. The meaning of the numbers comes from memory:
+// verify it on a PC with Smart App Control before relying on it.
+function SacState: Integer;
+var
+  Value: Cardinal;
+begin
+  if RegQueryDWordValue(HKEY_LOCAL_MACHINE, 'SYSTEM\CurrentControlSet\Control\CI\Policy', 'VerifiedAndReputablePolicyState', Value) then
+    Result := Integer(Value)
+  else
+    Result := -1;
+end;
+
+function SacIsOn: Boolean;
+begin
+  Result := (SacState = 1) or (SacState = 2);
+end;
+
+// The Smart App Control page exists always but is skipped unless Smart App Control is on or in evaluation.
+function ShouldSkipPage(PageID: Integer): Boolean;
+begin
+  Result := (SacNotePage <> nil) and (PageID = SacNotePage.ID) and (not SacIsOn);
+end;
 
 // A page after the license: the one thing that makes people think CursorPie is broken on Windows.
 procedure InitializeWizard;
+var
+  Msg: String;
 begin
   AdminNotePage := CreateOutputMsgPage(wpLicense,
     'Before you start',
@@ -101,6 +134,19 @@ begin
     'If you need the pie in elevated windows too, open Settings > About in CursorPie and ' +
     'choose Reinstall as administrator. ' +
     'More: Known issues in the documentation.');
+
+  if SacState = 2 then
+    Msg := 'Smart App Control is in evaluation mode on this PC. Windows may turn it on later, and it then ' +
+      'blocks programs that are not signed or not widely used. CursorPie is not signed yet, so it could be ' +
+      'blocked: you would see a short error or nothing.'
+  else
+    Msg := 'Smart App Control is turned on in this Windows. It lets only signed or well-known programs run. ' +
+      'CursorPie is not signed yet, so Windows may block cursorpie.exe: you would see a short error or nothing.';
+  Msg := Msg + #13#10 + #13#10 +
+    'If that happens, read the guide CursorPie-Windows-Help.html in the CursorPie folder (Setup offers to ' +
+    'open it when it finishes). Turning Smart App Control off cannot be undone without resetting Windows, ' +
+    'so the guide explains the choice first.';
+  SacNotePage := CreateOutputMsgPage(AdminNotePage.ID, 'Before you start', 'Windows Smart App Control', Msg);
 end;
 
 // Ends every running copy of the program. It is a tray app without a window, so Setup cannot

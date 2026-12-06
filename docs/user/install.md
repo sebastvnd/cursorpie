@@ -108,7 +108,9 @@ The per-user installer does not need administrator rights, and it shows a short 
 administrator (see below). Alternatively, download
 [CursorPie-windows.zip](https://github.com/sebastvnd/cursorpie/releases/latest/download/CursorPie-windows.zip),
 extract it and run `cursorpie.exe`; the first run installs that copy for your user. CI binaries are unsigned,
-so Windows SmartScreen may display a warning.
+so Windows SmartScreen may display a warning, and Smart App Control (Windows 11) may stop the program before it starts. If
+that happens, run `Fix-blocked-by-Windows.bat` from the zip: it opens a short guide in the style of CursorPie and the
+Windows Security page (see [Known issues](known-issues.md#windows)).
 
 **Build from source:** in PowerShell, with the MSVC build tools installed:
 

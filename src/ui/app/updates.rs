@@ -38,6 +38,7 @@ impl App {
         }
         let plan = update::plan(self.edit.check_updates, today, &state, current);
         if plan.offer
+            && !self.settings_from_pie
             && let Some(latest) = state.latest_version()
         {
             self.offer_update(latest, today);
@@ -117,7 +118,11 @@ impl App {
             return;
         };
         let showing = self.settings_open && self.welcome.is_none() && self.closing.is_none();
-        if !showing || self.ed.update_offer.is_some() || self.ed.update_done.is_some() {
+        if !showing
+            || self.settings_from_pie
+            || self.ed.update_offer.is_some()
+            || self.ed.update_done.is_some()
+        {
             return;
         }
         let Some(current) = current else {

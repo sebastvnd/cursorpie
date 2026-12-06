@@ -163,6 +163,7 @@ impl App {
         crate::ui::mascot::release(ctx);
         self.win = cfg().pie_size;
         self.set_settings_open(false);
+        self.settings_from_pie = false;
         platform::set_window_passive(true); // the pie never takes the focus
         self.welcome = None;
         self.closing = None;
@@ -348,6 +349,9 @@ impl App {
             });
             ctx.request_repaint();
         } else {
+            // macOS: the Space rules are set before the window is ordered in, not a frame later, so
+            // a window that was hidden in another Space is shown in the one that is shown now.
+            platform::keep_over_full_screen(!self.settings_open);
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
         }
     }
@@ -631,6 +635,10 @@ impl App {
         crate::debug::expect_window(top_left.x, top_left.y);
         self.settings_wait = Some((win_sz, Instant::now()));
         platform::set_window_passive(false); // a card for typing and clicking takes the focus
+        // The Space rules of a card (macOS: it opens in the Space that is shown) must be set before
+        // the app is activated below, not in the next frame: activating first switched the person
+        // to the Space the window was last in.
+        platform::keep_over_full_screen(false);
 
         if was_visible && platform::OS == platform::Os::Linux {
             // the pie window is on screen (a held trigger opened Settings): resizing it while it is

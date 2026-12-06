@@ -8,3 +8,6 @@ kanban/BOARD.md linguist-generated
 
 # Fonts are binary: never rewrite line endings.
 *.ttf binary
+
+# Windows batch files keep Windows line endings.
+*.bat text eol=crlf
