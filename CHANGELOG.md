@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.3
+
 - **Fix: Settings opens in the Space you are in (macOS).** Pressing Space on the pie in another Space or workspace used to switch you back to the first Space, because the Settings window stayed in the Space it was last in. It now opens where you are, and the pie window gets its Space rules before it is shown.
 - **New: help when Windows blocks CursorPie.** Smart App Control and SmartScreen can stop the unsigned `cursorpie.exe`
   before it starts, so it showed an error or nothing. The Windows zip now has `Fix-blocked-by-Windows.bat`, a help page

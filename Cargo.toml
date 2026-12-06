@@ -1,6 +1,6 @@
 [package]
 name = "cursorpie"
-version = "0.10.2"
+version = "0.10.3"
 edition = "2024"
 rust-version = "1.90"
 description = "Pie menu for macOS, Windows and Linux (X11 and Wayland), opened by a mouse button, a key combination or a trackpad hold: per-app profiles, shortcuts, launchers and submenus."
