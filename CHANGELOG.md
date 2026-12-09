@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Fix: the pie could stay invisible on Windows until Settings was opened once.** A transparent,
+  `WS_EX_NOACTIVATE` window that had never been the foreground window could stay uncomposited by the
+  DWM even while fully functional (hover and clicks still worked): nothing egui painted ever reached
+  the screen. Opening and closing Settings once (which briefly takes real activation) happened to fix
+  it for the rest of the session. The window now takes the foreground for a moment the first time it
+  is ever shown, and gives it back at once, instead of waiting for Settings to be found by chance.
+
 ## 0.10.3
 
 - **Fix: Settings opens in the Space you are in (macOS).** Pressing Space on the pie in another Space or workspace used to switch you back to the first Space, because the Settings window stayed in the Space it was last in. It now opens where you are, and the pie window gets its Space rules before it is shown.

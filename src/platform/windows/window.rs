@@ -129,6 +129,63 @@ fn apply_passive(hwnd: HWND) {
     }
 }
 
+/// Whether [`prime_first_show`] has already run (or is not yet due: the window was not visible
+/// the first time it was tried, and it is retried on a later frame).
+static PRIMED_ONCE: AtomicBool = AtomicBool::new(false);
+
+/// Works around a DWM quirk seen on Windows 11: a transparent, blur-behind, `WS_EX_NOACTIVATE`
+/// window that has never once been the foreground window can stay fully uncomposited (nothing of
+/// what egui paints ever reaches the screen) even while it is otherwise shown normally and fully
+/// functional (hit-testing and input keep working, since those do not depend on compositing).
+///
+/// The pie is `WS_EX_NOACTIVATE` from its very first appearance (see [`PASSIVE`]) and so never
+/// goes through a real activation; Settings briefly clears `WS_EX_NOACTIVATE` and becomes the
+/// foreground window, and people who happened to open Settings once found that this "fixed" the
+/// pie from then on, every time. So on the first time ever the window is visible, take the
+/// foreground for a moment (whatever style the window has) and give it back at once with the
+/// same `AttachThreadInput` dance [`take_pending_raise`] uses, instead of waiting for the person
+/// to find Settings by chance.
+///
+/// Runs once per process; logged, so a future report can confirm whether it was still needed.
+fn prime_first_show(hwnd: HWND) {
+    if PRIMED_ONCE.load(Ordering::Relaxed) {
+        return;
+    }
+    // SAFETY: `hwnd` was checked with IsWindow by the caller; the calls only read or change
+    // foreground/focus state, which is process-wide, not memory-unsafe.
+    unsafe {
+        if IsWindowVisible(hwnd) == 0 {
+            return; // not shown yet: try again next frame, do not mark this done
+        }
+        PRIMED_ONCE.store(true, Ordering::Relaxed);
+        let previous = GetForegroundWindow();
+        if previous == hwnd {
+            return; // already the foreground window somehow: nothing to prime
+        }
+        let fg_thread = if previous.is_null() {
+            0
+        } else {
+            GetWindowThreadProcessId(previous, std::ptr::null_mut())
+        };
+        let me = GetCurrentThreadId();
+        let attached =
+            fg_thread != 0 && fg_thread != me && AttachThreadInput(me, fg_thread, 1) != 0;
+        BringWindowToTop(hwnd);
+        SetForegroundWindow(hwnd);
+        if !previous.is_null() {
+            SetForegroundWindow(previous);
+        }
+        if attached {
+            AttachThreadInput(me, fg_thread, 0);
+        }
+        diag::log!(
+            "win",
+            "prime_first_show",
+            had_previous = !previous.is_null()
+        );
+    }
+}
+
 /// Whether the window in front belongs to this program, for the diagnostic log: a press of the
 /// trigger that finds CursorPie's own window in front (a panel that kept the focus) is not an
 /// ordinary one. Reads one handle and one process id; never waits for another thread.
@@ -184,6 +241,7 @@ pub fn clear_window_frame(handle: isize) {
         }
         apply_passive(hwnd);
         take_pending_raise(hwnd);
+        prime_first_show(hwnd);
         if DWM_DONE.swap(handle, Ordering::Relaxed) != handle {
             // keeps the frame away for good (see `frameless_proc`); the window belongs to the UI
             // thread, which is the thread that calls this
