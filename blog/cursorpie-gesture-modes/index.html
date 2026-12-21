@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Every way to open the pie and choose a slice, and how one state machine handles all of them.">
+  <title>Hold, click or tap: the gesture modes of CursorPie — CursorPie Blog</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/cursorpie-gesture-modes/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CursorPie">
+  <meta property="og:title" content="Hold, click or tap: the gesture modes of CursorPie">
+  <meta property="og:description" content="Every way to open the pie and choose a slice, and how one state machine handles all of them.">
+  <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/cursorpie-gesture-modes/">
+  <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <meta property="article:published_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Hold, click or tap: the gesture modes of CursorPie">
+  <meta name="twitter:description" content="Every way to open the pie and choose a slice, and how one state machine handles all of them.">
+  <meta name="twitter:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Hold, click or tap: the gesture modes of CursorPie",
+    "description": "Every way to open the pie and choose a slice, and how one state machine handles all of them.",
+    "datePublished": "2026-12-21",
+    "inLanguage": "en",
+    "image": "https://sebastvnd.github.io/cursorpie/assets/og-image.png",
+    "mainEntityOfPage": "https://sebastvnd.github.io/cursorpie/blog/cursorpie-gesture-modes/",
+    "author": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" },
+    "publisher": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" }
+  }
+  </script>
+  <link rel="icon" href="../../assets/cursorpie-mark.png">
+  <script>
+    /* Saved theme before first paint, same key as the main site. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('cursorpie-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/blog.css">
+  <link rel="stylesheet" href="../../assets/apple.css">
+</head>
+<body class="blog">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-pill">
+    <a class="brand" href="../../index.html" aria-label="CursorPie home"><img src="../../assets/cursorpie-logo.png" alt="CursorPie"></a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="../../index.html#how-it-works">How it works</a>
+      <a href="../../index.html#features">Features</a>
+      <a href="../../flowhub/">Flow Hub</a>
+      <a href="../" aria-current="page" class="is-here">Blog</a>
+      <a href="../../developer/">Developers</a>
+      <a href="../../index.html#download">Download</a>
+      <a href="../../index.html?doc=docs/README.md">Docs</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="icon-btn gh" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" data-tip="Dark theme"><span class="icon" aria-hidden="true">&#xe330;</span></button>
+      <a class="btn btn-sm btn-lime topbar-cta" href="../../index.html#download">Get it <span class="icon" aria-hidden="true">&#xe20c;</span></a>
+      <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span class="burger"><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">CursorPie</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><b>Gestures</b>
+      </nav>
+      <h1>Hold, click or tap: the gesture modes of CursorPie</h1>
+      <p class="post-dek">Every way to open the pie and choose a slice, and how one state machine handles all of them.</p>
+      <p class="meta"><time datetime="2026-12-21">December 21, 2026</time> · 4 min read · Rust, input</p>
+    </div>
+  </header>
+
+  <div class="wrap post-layout">
+    <article class="post" id="post">
+
+      <aside class="tldr" aria-label="Short version">
+        <h2 id="summary">Summary</h2>
+        <ul>
+          <li>There are two ways to choose: <strong>hold, move and release</strong>, or <strong>leave the pie open and click</strong>.</li>
+          <li>A mouse button and a trackpad use hold and release. A key combination can do either.</li>
+          <li>One state machine handles all three input sources.</li>
+          <li>A quick click still reaches your app: CursorPie holds it back and sends it again.</li>
+        </ul>
+      </aside>
+
+      <h2 id="mouse">Mouse: hold, move, release</h2>
+      <p>Hold the trigger button, the middle button by default, for 150 ms. The pie opens under the pointer. Move toward a slice and release to run it. Releasing in the center cancels.</p>
+      <p>The same button does a few other things:</p>
+      <ul>
+        <li><strong>Double-click</strong> opens the pie of the app under the pointer at once, if that app has its own profile.</li>
+        <li><strong>Instant flick</strong> (off by default) opens the pie as soon as you drag, without waiting for the hold.</li>
+        <li><strong>Right-click</strong> while the pie is open switches which pie the side buttons follow.</li>
+        <li><strong>Dragging outward</strong> over the rim of a submenu slice opens that submenu.</li>
+      </ul>
+      <p>In classic mode there is no double-click: holding opens the pie of the app if it has one, and the general pie otherwise.</p>
+
+      <h2 id="keyboard">Keyboard: hold the keys, or open and click</h2>
+      <p>A key combination opens the pie at once, with no hold time. It is off until you set one. What happens when you let go depends on the mode:</p>
+      <ul>
+        <li><strong>Tap or hold</strong> (default): a tap shorter than 250 ms leaves the pie open. Holding longer means letting go runs the slice under the pointer.</li>
+        <li><strong>Hold:</strong> hold the keys, move to a slice and let go.</li>
+        <li><strong>Press once:</strong> the pie stays open until you choose.</li>
+      </ul>
+      <p>A pie that stays open is used by clicking a slice. Pressing the combination again, or Esc, closes it without running anything. Key combinations are not available in a Linux Wayland session, because the desktop does not let a program read keys while another app has focus.</p>
+
+      <h2 id="trackpad">Trackpad: touch, slide, lift</h2>
+      <p>Touch and hold still, slide toward a slice and lift. Lifting in the center cancels, and clicking with one more finger switches the mode. It is off by default, because a finger resting on a trackpad is common.</p>
+
+      <h2 id="state-machine">One state machine for all of them</h2>
+      <p>The code that decides what a press means is a small enum. Each value is one situation the gesture can be in:</p>
+<pre data-file="src/tap/gesture.rs (shortened)"><code><span class="k">enum</span> Gesture {
+    Idle,
+    Pending { .. },     <span class="c">// pressed, nothing decided yet</span>
+    WaitSecond { .. },  <span class="c">// first click released, a second may follow</span>
+    ActivePie { .. },   <span class="c">// the pie is open</span>
+    InSettings(Source), <span class="c">// swallow the rest of the gesture</span>
+    Passthrough,        <span class="c">// the press was handed back to the app</span>
+}</code></pre>
+      <p>The <code>Source</code> says where a gesture came from: <code>Mouse</code>, <code>Touch</code> or <code>Key</code>. It decides only the few things that differ. A trackpad hold has no click to give back, and a key combination skips <code>Pending</code> because nothing needs to be decided.</p>
+      <p>While a trackpad or keyboard gesture is running, the mouse trigger passes through, so two sources never fight over one pie.</p>
+
+      <h2 id="click-or-gesture">Telling a click from a gesture</h2>
+      <p>The middle button already means something in other apps. When you press it, CursorPie cannot yet know what you intend, so it holds the press back and waits:</p>
+      <ul>
+        <li><strong>Released early:</strong> it was a click, and CursorPie sends it again to the app. If the app has its own profile, this happens after the 260 ms double-click window.</li>
+        <li><strong>Moved more than 6 px:</strong> it is a drag, handed back to the app so that middle-drag panning still works.</li>
+        <li><strong>Held for 150 ms:</strong> the pie opens.</li>
+      </ul>
+      <p>With instant flick on, a move of more than 14 px opens the pie instead. The price is that middle-drag no longer reaches other apps.</p>
+      <p>The events CursorPie sends itself are tagged, so it ignores them and does not react to its own click.</p>
+
+      <h2 id="timers">Timers that cannot act late</h2>
+      <p>The hold is measured by a timer on a separate thread. Each press gets a new number, and a timer carries the number of the press that started it. When it fires it checks that the state still belongs to that press. If you already released, or pressed again, it does nothing.</p>
+      <p>The same code runs inside the input hook of the system, which must answer quickly. So it only decides: actions run on another thread, and the lock on the state is released before anything is sent.</p>
+
+      <h2 id="cancel">Ways out</h2>
+      <p>Release or lift in the center to cancel. Esc while the pie is open locks CursorPie when it was opened by mouse or trackpad, and only closes it when it was opened by keys. Space opens Settings. Holding in the center can open Settings too, but that option is off by default. On Linux and Wayland some of these keys behave differently; the user guide lists the differences.</p>
+
+      <section class="post-end" aria-labelledby="more-h">
+        <h2 id="more-h">Read further</h2>
+        <p><a href="../../index.html?doc=docs/user/using-the-pie.md">Using the pie</a>, <a href="../../index.html?doc=docs/user/keyboard.md">keyboard shortcut</a>, <a href="../../index.html?doc=docs/user/trackpad.md">trackpad hold</a>, and the source of <a href="https://github.com/sebastvnd/cursorpie/blob/main/src/tap/trigger.rs">the trigger logic</a>.</p>
+      </section>
+
+      <nav class="post-next" aria-label="More">
+        <a href="../">&larr; All posts</a>
+        <a href="../../index.html?doc=CHANGELOG.md">Changelog &rarr;</a>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="On this page"></aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand rv">
+                        <a href="../../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="../../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../../flowhub/">Flow Hub</a></li>
+          <li><a href="../">Blog</a></li>
+          <li><a href="../../index.html?doc=docs/user/configuration.md">Configuration</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="../../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../../developer/">Developers</a></li>
+          <li><a href="../../developer/kanban/">Kanban board</a></li>
+          <li><a href="../../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/blog.js" defer></script>
+</body>
+</html>
