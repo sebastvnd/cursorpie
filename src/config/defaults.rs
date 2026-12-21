@@ -339,6 +339,7 @@ impl Config {
             accent: crate::ui::settings::theme::GENZ_ACCENT,
             theme: super::ThemeColors::default(),
             trigger_button: 2,
+            mouse_trigger: true,
             flick: false,
             sound: false,
             hud: true,

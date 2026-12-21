@@ -24,6 +24,10 @@ are off until you choose them**: the welcome guide offers them on its third page
 | **Keyboard shortcut** | Press a key combination you chose, such as Ctrl + Space. The pie opens under the pointer. Let go over a slice, or click, to run it | [Keyboard shortcut](keyboard.md) |
 | **Trackpad hold** | Touch and hold the trackpad with one finger, flick toward a slice, lift the finger | [Trackpad hold](trackpad.md) |
 
+The middle button itself is optional too. To leave it to your apps and open the pie only with the keyboard or the
+trackpad, turn off **Open the pie with the mouse** in **Settings > Behavior > Input** (or untick **Mouse** on page 3 of
+the welcome guide). The switch stays locked while the mouse is the only way to open the pie.
+
 ## 3. Open Settings
 
 With the pie open (in any ring, in a submenu or in the pie of an app), press **Space**. Settings opens and Space does not

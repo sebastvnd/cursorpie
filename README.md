@@ -82,7 +82,7 @@ Get the latest ready-to-install build from [GitHub Releases](https://github.com/
 3. Move the pointer toward a slice.
 4. Release to run the action.
 
-No middle button, as on most laptops? The welcome guide offers a **keyboard shortcut** (for example Ctrl + Space) that opens the pie at the pointer, and a **trackpad hold**. Both are off until you choose them, and you can change them any time in **Settings > Behavior > Input**. See [Keyboard shortcut](docs/user/keyboard.md) and [Trackpad hold](docs/user/trackpad.md).
+No middle button, as on most laptops? The welcome guide offers a **keyboard shortcut** (for example Ctrl + Space) that opens the pie at the pointer, and a **trackpad hold**. Both are off until you choose them, and you can change them any time in **Settings > Behavior > Input**. See [Keyboard shortcut](docs/user/keyboard.md) and [Trackpad hold](docs/user/trackpad.md). The mouse trigger is optional too: turn it off in the same place once one of them is set.
 
 > [!TIP]
 > Changed your mind? Release in the middle of the pie to cancel.

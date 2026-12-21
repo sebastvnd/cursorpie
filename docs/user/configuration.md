@@ -202,6 +202,7 @@ Every field with its default value, and a small menu. A field you leave out take
 | `version` | Always `2`. A file without it (the old v1 format) is rejected, see [What happens to bad files](#what-happens-to-bad-files) |
 | `flows` | The flows of the **Flow** tab, see [Flows](#flows) above |
 | `trigger_button` | `2` = middle, `5` / `6` / `7` = extra buttons (shown as "Extra button 6/7/8"). Only the middle button works on Windows and Linux |
+| `mouse_trigger` | `true` (default) or `false`: whether `trigger_button` opens the pie at all. `false` leaves the button to your apps (nothing is grabbed or swallowed) and the pie opens only by a key combination or the trackpad hold. A file with `false` and neither of those set is loaded with `true`, so the pie can always be opened. A file from before this setting has it on |
 | `accent` | Accent color as `[r, g, b]`. The default is `[200, 255, 46]` (the lime of the Gen Z theme); the old default blue `[64, 156, 255]` is replaced by the new default when a file is loaded |
 | `pie_hold_ms` | Hold time before the pie opens (50 to 2000 in the file; the Settings slider goes from 50 to 1500; default 150) |
 | `settings_hold_ms` | Hold time before Settings opens (always at least `pie_hold_ms` + 300; the Settings slider goes from 500 to 4000) |

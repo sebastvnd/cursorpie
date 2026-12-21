@@ -67,7 +67,7 @@ The quick actions depend on the system:
 
 The knobs, grouped:
 
-- **Trigger and timing:** trigger button, hold times for the pie and for Settings, pie size, accent color. **Input** also has the other ways to open the pie, both off until you set them: **Keyboard** (a key combination, see [Keyboard shortcut](keyboard.md)) and **Trackpad** (a hold, see [Trackpad hold](trackpad.md)). **Look & feel** also has the **theme** of Settings (see [Themes](themes.md)).
+- **Trigger and timing:** the switch that lets the mouse open the pie (it can be turned off once the keyboard or the trackpad is set), trigger button, hold times for the pie and for Settings, pie size, accent color. **Input** also has the other ways to open the pie, both off until you set them: **Keyboard** (a key combination, see [Keyboard shortcut](keyboard.md)) and **Trackpad** (a hold, see [Trackpad hold](trackpad.md)). **Look & feel** also has the **theme** of Settings (see [Themes](themes.md)).
 - **Look:** **Appearance** (System, Light or Dark, for Settings and the pie) and **Pie material** (*Solid*, *Glass* or *Gen Z*;
   Glass has sliders for Clearness, Frost and Shine and a switch, *Liquid optics*, that draws it with the bevel and moving
   light of rust-glass (needs a GPU; the small pies that show the materials stay painted); Gen Z is the look of the website: thick outlines and hard shadows).

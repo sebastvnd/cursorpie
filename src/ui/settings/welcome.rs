@@ -32,7 +32,7 @@
 //!
 //! Page 3 **offers the ways to open the pie** and lets the person choose, with as little on the page as
 //! possible: one big **stage** to record the keyboard shortcut ([`crate::tap`]'s keyboard trigger), and
-//! under it three **circles** for the mouse (always on, shown for information), the keyboard and the
+//! under it three **circles** for the mouse, the keyboard and the
 //! **trackpad hold**. A circle that is off is plain gray; one that is on takes a color. Many laptop users
 //! would rather press keys than hold a finger on the trackpad, and the trackpad hold is **off by
 //! default**, so on a laptop (a trackpad is found, see [`Welcome::laptop`]) the keyboard is on from the
@@ -167,6 +167,9 @@ pub struct Welcome {
     /// The *Trackpad* card of page 3 is ticked: a touch and hold opens the pie. Starts as
     /// `touch_trigger` is in the config, so **off for a new install**.
     pub use_touch: bool,
+    /// The *Mouse* card of page 3 is ticked: the trigger button opens the pie. Starts as
+    /// `mouse_trigger` is in the config (on for a new install). Written with "Done", like the rest.
+    pub use_mouse: bool,
     /// A trackpad was found when the guide opened (a count that starts nothing, see
     /// `tap::touch::probe`): the keyboard card is offered first and recommended.
     pub laptop: bool,
@@ -193,13 +196,14 @@ impl Welcome {
         // one lock, read once and let go: `cfg()` is a mutex guard, and a guard taken inside the
         // struct below would live to the end of the statement, so a second `cfg()` there would wait
         // for the first one forever (the window froze)
-        let (intelligent, key, key_app, touch) = {
+        let (intelligent, key, key_app, touch, mouse) = {
             let c = cfg();
             (
                 c.smart.enabled,
                 c.key_trigger,
                 c.key_trigger_app,
                 c.touch_trigger,
+                c.mouse_trigger,
             )
         };
         // a look at the system that starts nothing: it only counts the trackpads
@@ -215,6 +219,7 @@ impl Welcome {
             picks: Vec::new(),
             use_keys: default_use_keys(laptop, key.is_some(), touch, key_required()),
             use_touch: touch,
+            use_mouse: mouse,
             laptop,
             key,
             key_app,
@@ -264,7 +269,14 @@ impl Welcome {
     /// Whether the guide may leave `page` forward: with *Keyboard* ticked, page 3 needs a combination
     /// (untick the card to go on without one).
     pub fn can_continue(&self, page: usize) -> bool {
-        page != TRIGGER_PAGE || !self.use_keys || !key_required() || self.key.is_some()
+        page != TRIGGER_PAGE
+            || (self.any_way() && (!self.use_keys || !key_required() || self.key.is_some()))
+    }
+
+    /// Whether page 3 has at least one way to open the pie ticked. The mouse is optional now, but
+    /// the pie still needs one, so the guide cannot be passed with all three off.
+    pub fn any_way(&self) -> bool {
+        self.use_mouse || self.use_keys || self.use_touch
     }
 
     /// Writes what page 3 chose into `c`. Called when the guide ends with "Done" (Skip and Esc leave
@@ -276,6 +288,7 @@ impl Welcome {
     ///   is not touched, because the card could not be used.
     pub fn apply_to(&self, c: &mut crate::config::Config) {
         c.touch_trigger = self.use_touch;
+        c.mouse_trigger = self.use_mouse;
         if !key_required() {
             return;
         }
@@ -359,6 +372,8 @@ pub fn key_view(os: Os, key: Option<&crate::keys::Shortcut>, listening: bool, li
 /// What the page of the triggers asked for this frame.
 pub enum KeyAction {
     None,
+    /// Tick or untick the *Mouse* card.
+    ToggleMouse,
     /// Turn the keyboard on or off.
     ToggleKeys,
     /// Tick or untick the *Trackpad* card.
@@ -635,6 +650,7 @@ impl App {
                                         self.ed.stop_recording();
                                     }
                                 }
+                                KeyAction::ToggleMouse => w.use_mouse = !w.use_mouse,
                                 KeyAction::ToggleTouch => w.use_touch = !w.use_touch,
                                 KeyAction::Record(slot) => {
                                     w.key_hint = false;
@@ -1127,7 +1143,7 @@ const ROOMY_NEED: f32 = 440.0;
 /// optional second combination for the app in front. With *Keyboard* off it is a gray, flat
 /// placeholder that says so.
 ///
-/// Under the stage, **three circles** stand for the ways to open the pie: the mouse (always on),
+/// Under the stage, **three circles** stand for the ways to open the pie: the mouse,
 /// the keyboard and the trackpad. A circle is **gray** while its way is off and takes its color
 /// when it is on; a click switches it. On a laptop the keyboard says "Recommended for laptops",
 /// because a key combination is what most laptop users prefer to a hold on the trackpad. One line
@@ -1441,9 +1457,9 @@ fn trigger_page(
                 symbols::MOUSE_SIMPLE,
                 "Mouse",
                 candy(1),
+                w.use_mouse,
                 true,
-                false,
-                "Always on",
+                "",
             ),
             (
                 symbols::KEYBOARD,
@@ -1486,7 +1502,7 @@ fn trigger_page(
             let resp = if clickable {
                 resp.on_hover_cursor(egui::CursorIcon::PointingHand)
             } else {
-                resp.on_hover_text("The mouse button always opens the pie")
+                resp.on_hover_text("Not available in this session")
             };
             let on = ctx.animate_bool_with_time(egui::Id::new(("welcome_trigger_on", i)), ticked, 0.2);
             let hover = ctx.animate_bool_with_time(
@@ -1497,7 +1513,7 @@ fn trigger_page(
             let c = egui::pos2(cx, row.min.y + dia / 2.0 - 2.0 * hover);
             let r = dia / 2.0 + 2.0 * hover;
             // gray while off, the color of the way while on
-            let usable = clickable || i == 0;
+            let usable = clickable;
             let fill = pal().idle.lerp_to_gamma(tone, on);
             let ink = pal().muted.lerp_to_gamma(on_accent(tone), on);
             if on > 0.01 {
@@ -1547,6 +1563,7 @@ fn trigger_page(
             }
             if clickable && resp.clicked() {
                 action = match i {
+                    0 => KeyAction::ToggleMouse,
                     1 => KeyAction::ToggleKeys,
                     _ => KeyAction::ToggleTouch,
                 };
@@ -1554,7 +1571,9 @@ fn trigger_page(
         }
 
         // ------------------------------------------------------------ one line of small print
-        let msg = if rec.is_some() {
+        let msg = if !w.any_way() {
+            Some("Choose at least one way to open the pie.")
+        } else if rec.is_some() {
             Some("Press the keys you want. Esc cancels.")
         } else if w.key_dup {
             Some("That one already opens your general pie.")
@@ -1797,13 +1816,20 @@ fn setup_page(ui: &mut egui::Ui, accent: Color32, os: Os) {
 
 /// Page 3: a check, "You're all set", one line on how to use the pie and the launch-at-login box.
 /// The sentence under "You're all set": the ways the pie opens now, from what page 3 chose. The
-/// mouse is always there; a combination and the trackpad hold are named only when they are on.
-pub fn ready_lead(os: Os, keys: Option<&crate::keys::Shortcut>, touch: bool) -> String {
+/// mouse, a combination and the trackpad hold are each named only when they are on.
+pub fn ready_lead(
+    os: Os,
+    keys: Option<&crate::keys::Shortcut>,
+    mouse: bool,
+    touch: bool,
+) -> String {
     let mut parts: Vec<String> = Vec::new();
     if let Some(sc) = keys {
         parts.push(format!("press {}", sc.label_for(os)));
     }
-    parts.push("hold the middle mouse button".to_owned());
+    if mouse {
+        parts.push("hold the middle mouse button".to_owned());
+    }
     if touch {
         parts.push("touch and hold the trackpad".to_owned());
     }
@@ -1840,7 +1866,7 @@ fn ready_page(ui: &mut egui::Ui, w: &mut Welcome, accent: Color32, os: Os) {
     };
     // centered under the title, and wide enough that a line is not left with one word
     let mut lead_job = egui::text::LayoutJob::single_section(
-        ready_lead(os, keys.as_ref(), w.use_touch),
+        ready_lead(os, keys.as_ref(), w.use_mouse, w.use_touch),
         egui::TextFormat::simple(egui::FontId::proportional(14.0), pal().muted),
     );
     lead_job.halign = egui::Align::Center;
@@ -2182,8 +2208,10 @@ mod tests {
         use crate::keys::{MOD_CTRL, Shortcut, key};
         let mut w = Welcome::new(false);
         w.key = None;
+        // the live config is the one of the person who runs the test: start from the mouse on
+        w.use_mouse = true;
         assert!(w.can_continue(0) && w.can_continue(1) && w.can_continue(2));
-        // nothing ticked: the page can be passed
+        // only the mouse ticked: the page can be passed
         w.use_keys = false;
         assert!(w.can_continue(TRIGGER_PAGE));
         // ticked with nothing set: required, except where the keyboard trigger cannot work
@@ -2265,21 +2293,59 @@ mod tests {
         use crate::keys::{MOD_CTRL, Shortcut, key};
         let sc = Shortcut::new(key::SPACE, MOD_CTRL);
         assert_eq!(
-            ready_lead(Os::Windows, None, false),
+            ready_lead(Os::Windows, None, true, false),
             "Hold the middle mouse button to open your pie."
         );
         assert_eq!(
-            ready_lead(Os::Windows, None, true),
+            ready_lead(Os::Windows, None, true, true),
             "Hold the middle mouse button or touch and hold the trackpad to open your pie."
         );
         assert_eq!(
-            ready_lead(Os::Windows, Some(&sc), false),
+            ready_lead(Os::Windows, Some(&sc), true, false),
             "Press Ctrl + Space or hold the middle mouse button to open your pie."
         );
         assert_eq!(
-            ready_lead(Os::Windows, Some(&sc), true),
+            ready_lead(Os::Windows, Some(&sc), true, true),
             "Press Ctrl + Space, hold the middle mouse button, or touch and hold the trackpad to open your pie."
         );
+        // the mouse is optional: it is named only while it is on
+        assert_eq!(
+            ready_lead(Os::Windows, Some(&sc), false, false),
+            "Press Ctrl + Space to open your pie."
+        );
+        assert_eq!(
+            ready_lead(Os::Windows, None, false, true),
+            "Touch and hold the trackpad to open your pie."
+        );
+    }
+
+    #[test]
+    fn the_mouse_is_optional_but_the_trigger_page_needs_one_way() {
+        let mut w = Welcome::new(false);
+        w.key = None;
+        w.use_keys = false;
+        w.use_touch = false;
+        w.use_mouse = false;
+        assert!(!w.any_way());
+        assert!(
+            !w.can_continue(TRIGGER_PAGE),
+            "with all three off the pie could never open"
+        );
+        assert!(w.can_continue(0), "only the trigger page asks");
+        // the trackpad alone is a way
+        w.use_touch = true;
+        assert!(w.any_way() && w.can_continue(TRIGGER_PAGE));
+        let mut c = crate::config::Config::default();
+        w.apply_to(&mut c);
+        assert!(
+            !c.mouse_trigger && c.touch_trigger,
+            "Done writes the choice"
+        );
+        // and the mouse comes back with a tick
+        w.use_touch = false;
+        w.use_mouse = true;
+        w.apply_to(&mut c);
+        assert!(c.mouse_trigger && !c.touch_trigger);
     }
 
     #[test]

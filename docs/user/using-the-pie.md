@@ -13,7 +13,7 @@ and mouse buttons read [Profiles and mouse buttons](profiles-and-buttons.md); fo
 
 ## The gesture
 
-1. **Hold** the trigger (the middle mouse button by default) for 150 ms. The pie opens under the cursor. Two other ways to open it are off until you turn them on: a [key combination](keyboard.md) (the pie opens at once, no hold) and a [trackpad hold](trackpad.md).
+1. **Hold** the trigger (the middle mouse button by default) for 150 ms. The pie opens under the cursor. Two other ways to open it are off until you turn them on: a [key combination](keyboard.md) (the pie opens at once, no hold) and a [trackpad hold](trackpad.md). The mouse trigger is optional too: turn it off in **Settings > Behavior > Input** once one of them is set.
 2. **Move** toward a slice. It highlights as you hover.
 3. **Release** to run it. Release in the center dead zone to cancel.
 

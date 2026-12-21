@@ -597,7 +597,7 @@ impl Hub {
         let sink: SharedSink = Arc::new(Mutex::new(clone));
         let (trigger, extras) = {
             let c = cfg();
-            (c.trigger_button, extra_buttons_in_use(&c))
+            (c.mouse_button(), extra_buttons_in_use(&c))
         };
         diag::log!(
             "tap",
@@ -701,7 +701,7 @@ impl Hub {
             self.last_settings = Some(now);
             let (trigger, extras) = {
                 let c = cfg();
-                (c.trigger_button, extra_buttons_in_use(&c))
+                (c.mouse_button(), extra_buttons_in_use(&c))
             };
             for p in &mut self.pipes {
                 p.engine.set_buttons(trigger, extras.clone());

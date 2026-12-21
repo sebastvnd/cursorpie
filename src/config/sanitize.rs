@@ -201,6 +201,11 @@ impl Config {
         }) {
             self.key_trigger_app = None;
         }
+        // the pie needs a way to open: a file where the mouse is off and nothing else is on (edited
+        // by hand, or the last other way was removed later) gets the mouse back instead of a dead app
+        if !self.mouse_trigger && !self.has_other_trigger() {
+            self.mouse_trigger = true;
+        }
         super::flow::clean_flows(&mut self.flows);
         self
     }
@@ -444,6 +449,46 @@ mod tests {
         assert_eq!(c.profiles[2].apps.len(), 1, "B keeps only its own app");
         assert_eq!(c.profile_owning("two.app", None), Some(1));
         assert_eq!(c.profile_owning("two.app", Some(1)), None);
+    }
+
+    #[test]
+    fn the_mouse_trigger_is_on_by_default_and_an_old_file_keeps_it_on() {
+        assert!(crate::config::Config::default().mouse_trigger);
+        let old = parse(r#"{"version":2}"#);
+        assert!(
+            old.mouse_trigger,
+            "a file from before the setting has the mouse on"
+        );
+        assert_eq!(old.mouse_button(), old.trigger_button);
+    }
+
+    #[test]
+    fn the_mouse_can_be_off_while_another_way_opens_the_pie() {
+        let c = parse(r#"{"version":2,"mouse_trigger":false,"touch_trigger":true}"#);
+        assert!(!c.mouse_trigger);
+        assert_eq!(c.mouse_button(), crate::config::Config::NO_MOUSE_BUTTON);
+        assert_eq!(
+            c.trigger_button, 2,
+            "the chosen button is kept for when it comes back"
+        );
+    }
+
+    #[test]
+    fn the_mouse_comes_back_when_nothing_else_could_open_the_pie() {
+        let c = parse(r#"{"version":2,"mouse_trigger":false}"#);
+        assert!(c.mouse_trigger, "a pie that nothing can open is not kept");
+    }
+
+    #[test]
+    fn a_key_combination_counts_as_another_way_to_open_the_pie() {
+        use crate::keys::{MOD_CTRL, Shortcut, key};
+        let mut c = crate::config::Config {
+            mouse_trigger: false,
+            ..crate::config::Config::default()
+        };
+        assert!(!c.has_other_trigger());
+        c.set_key_trigger(false, Shortcut::new(key::SPACE, MOD_CTRL));
+        assert!(c.has_other_trigger());
     }
 
     #[test]

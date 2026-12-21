@@ -242,7 +242,7 @@ fn serve(conn: &'static Conn, state: &Arc<Mutex<Gesture>>, notifier: &Notifier) 
     conn.select_raw(raw_keys);
     let (trigger, extras) = {
         let c = cfg();
-        (c.trigger_button, extra_buttons_in_use(&c))
+        (c.mouse_button(), extra_buttons_in_use(&c))
     };
     let wanted = wanted_buttons(trigger, &extras);
     let all_grabbed = conn.set_grabs(&wanted);
@@ -255,7 +255,11 @@ fn serve(conn: &'static Conn, state: &Arc<Mutex<Gesture>>, notifier: &Notifier) 
         all_grabbed = all_grabbed
     );
     let trigger_x = x_button_for(trigger);
-    if trigger_x.is_none_or(|x| !conn.grabbed().contains(&x)) {
+    // no mouse trigger (see `Config::mouse_button`): there is nothing to grab for it, and that is not
+    // a failure: the side buttons and the keys still work
+    if trigger != crate::config::Config::NO_MOUSE_BUTTON
+        && trigger_x.is_none_or(|x| !conn.grabbed().contains(&x))
+    {
         conn.release_grabs();
         return false;
     }
@@ -557,7 +561,7 @@ impl Tap {
         // a changed trigger button, or a mode that now uses another extra button, needs new grabs
         let (trigger, extras) = {
             let c = cfg();
-            (c.trigger_button, extra_buttons_in_use(&c))
+            (c.mouse_button(), extra_buttons_in_use(&c))
         };
         if !self.lifted && (trigger != self.trigger || extras != self.extras) {
             self.wanted = wanted_buttons(trigger, &extras);

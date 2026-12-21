@@ -330,7 +330,7 @@ fn mouse_verdict(
     }
     let (trigger, flick) = {
         let c = cfg();
-        (c.trigger_button, c.flick)
+        (c.mouse_button(), c.flick)
     };
     if button != trigger {
         if side_buttons::is_mapped(button) {
@@ -354,7 +354,7 @@ fn mouse_verdict(
 fn follow_motion(state: &Arc<Mutex<Gesture>>, notifier: &Notifier, button: i64, pos: Point) {
     let (trigger, flick) = {
         let c = cfg();
-        (c.trigger_button, c.flick)
+        (c.mouse_button(), c.flick)
     };
     if button == trigger {
         return; // the trigger path gets this event anyway
@@ -778,6 +778,25 @@ mod tests {
         );
         assert!(matches!(*lock(&st), Gesture::Pending { .. }));
         assert!(matches!(rx.try_recv(), Ok(Msg::Warm { .. })));
+    }
+
+    #[test]
+    fn with_the_mouse_trigger_off_the_trigger_button_goes_to_the_app() {
+        let _s = serial();
+        PAUSED.store(false, Ordering::SeqCst);
+        let _factory = FactoryConfig::set();
+        cfg().mouse_trigger = false;
+        let (n, rx) = notifier();
+        let st = idle();
+        for kind in [Kind::Down, Kind::Drag, Kind::Up] {
+            assert_eq!(
+                dispatch(&st, &n, trigger_event(kind), &|| {}),
+                Verdict::Keep,
+                "{kind:?}"
+            );
+        }
+        assert!(matches!(*lock(&st), Gesture::Idle), "no hold is ever armed");
+        assert!(rx.try_recv().is_err(), "nothing warms up and no pie opens");
     }
 
     #[test]

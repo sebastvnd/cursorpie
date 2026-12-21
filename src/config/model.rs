@@ -532,6 +532,11 @@ pub struct Config {
     pub theme: ThemeColors,
     /// Mouse button that opens the pie: 2 = middle, 5/6/7 = extra buttons.
     pub trigger_button: i64,
+    /// Whether `trigger_button` opens the pie at all. On by default, so a file from before this
+    /// setting existed keeps working. Off: the button is left to the app under the pointer (nothing
+    /// is grabbed or swallowed) and the pie opens only by the keyboard or the trackpad. Use
+    /// [`Config::mouse_button`] in the mouse paths, never `trigger_button` alone.
+    pub mouse_trigger: bool,
     /// Dragging right after pressing opens the pie instantly (disables middle-drag pass-through).
     pub flick: bool,
     pub sound: bool,
@@ -704,6 +709,28 @@ pub struct Config {
 }
 
 impl Config {
+    /// What [`Config::mouse_button`] returns while the mouse does not open the pie: no real button
+    /// has this number, so every comparison with it simply fails.
+    pub const NO_MOUSE_BUTTON: i64 = -1;
+
+    /// The button that opens the pie with the mouse, or [`Config::NO_MOUSE_BUTTON`] while
+    /// `mouse_trigger` is off. The paths that listen to the mouse read this, so that one switch
+    /// turns all of them off on every system. The trackpad hold keeps using `trigger_button` as the
+    /// number of the press it stands for.
+    pub fn mouse_button(&self) -> i64 {
+        if self.mouse_trigger {
+            self.trigger_button
+        } else {
+            Self::NO_MOUSE_BUTTON
+        }
+    }
+
+    /// Whether a way other than the mouse can open the pie: the trackpad hold or a key combination.
+    /// The mouse is only optional while this is true, otherwise the pie could never be opened.
+    pub fn has_other_trigger(&self) -> bool {
+        self.touch_trigger || self.key_trigger.is_some() || self.key_trigger_app.is_some()
+    }
+
     /// Sets a combination of the keyboard trigger (`app`: the one for the pie of the app). One that
     /// the trigger cannot use (no modifier, or Esc) is ignored; one that the other combination
     /// already has takes it over, so the two are never the same.

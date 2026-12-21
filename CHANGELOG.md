@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **New: the mouse trigger is optional.** The middle button (or the extra button you chose) no longer has to open
+  the pie. **Settings > Behavior > Input** has a new switch, *Open the pie with the mouse*: turned off, CursorPie leaves
+  the button to your apps (it grabs and swallows nothing) and the pie opens by the keyboard shortcut or the trackpad
+  hold. On page 3 of the welcome guide the **Mouse** circle can now be ticked or unticked like the other two, and the
+  guide does not go on with all three off. The switch is locked while the mouse is the only way to open the pie, so
+  the pie is never left without one. It is on for every existing setup, so nothing changes until you turn it off.
+
 - **Fix: the pie could stay invisible on Windows until Settings was opened once.** A transparent,
   `WS_EX_NOACTIVATE` window that had never been the foreground window could stay uncomposited by the
   DWM even while fully functional (hover and clicks still worked): nothing egui painted ever reached

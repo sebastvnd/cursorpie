@@ -262,8 +262,9 @@ that there is no tray icon, and on Wayland the udev rule steps with a live statu
 first pie), asks **how you want to open the pie** and ends with a **Launch at login** box. Skip it with **Skip** or `Esc`.
 
 The question about opening the pie shows a large panel to record a **keyboard shortcut** and, under it, three circles: the
-**mouse** (the middle button, always on), the **keyboard** and the **trackpad hold**. A circle that is off is gray; one that
-is on is colored. On a laptop the keyboard is on already and says *Recommended for laptops*, because many laptop users
+**mouse** (the middle button), the **keyboard** and the **trackpad hold**. Click a circle to turn that way on or off:
+one that is off is gray, one that is on is colored. The mouse is on to start with but optional: turn it off to open the
+pie only with the keyboard or the trackpad (at least one way has to stay on to go on). On a laptop the keyboard is on already and says *Recommended for laptops*, because many laptop users
 prefer a key combination to a hold on the trackpad; click its circle to turn it off. The trackpad hold is off until you
 turn it on. With the keyboard on, click the panel and press the keys (for example Ctrl + Space) before you can go on. A
 Wayland session cannot read keys, so there the keyboard says it is not available. Nothing is saved unless you finish with **Done**.

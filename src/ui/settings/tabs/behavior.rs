@@ -175,6 +175,18 @@ impl App {
                 6 => "Extra button 7",
                 _ => "Extra button 8",
             };
+            // the pie needs one way to open: the switch is locked while the mouse is the only one
+            let can_switch = !cfg.mouse_trigger || cfg.has_other_trigger();
+            ui.add_enabled_ui(can_switch, |ui| {
+                toggle_row(
+                    ui,
+                    &mut cfg.mouse_trigger,
+                    "Open the pie with the mouse",
+                    "Off: the mouse button is left to your apps and the pie opens only with the keyboard or the trackpad. It cannot be turned off while it is the only way to open the pie: set Keyboard or Trackpad first.",
+                    accent,
+                );
+            });
+            ui.add_enabled_ui(cfg.mouse_trigger, |ui| {
             row(
                 ui,
                 "Trigger button",
@@ -191,6 +203,7 @@ impl App {
                     }
                 },
             );
+            });
             slider_row(
                 ui,
                 "Hold to open the pie",
