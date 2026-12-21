@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="The CursorPie blog: technical bug stories and dev notes about building a cross-platform pie menu in Rust, written to be actually fun to read.">
-  <title>Blog — dev notes from CursorPie</title>
+  <meta name="description" content="The CursorPie blog: technical notes about building a cross-platform pie menu in Rust.">
+  <title>Development blog — CursorPie</title>
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CursorPie">
-  <meta property="og:title" content="CursorPie Blog — dev notes, no cap">
+  <meta property="og:title" content="CursorPie development blog">
   <meta property="og:description" content="Technical bug stories from building a pie menu for Windows, macOS and Linux in Rust.">
   <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/">
   <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
@@ -59,46 +59,20 @@
 <main id="main">
   <section class="blog-hero">
     <div class="wrap">
-      <span class="sticker blog-sticker" style="--r:-6deg">new · first post</span>
-      <p class="eyebrow">The blog</p>
-      <h1>Dev notes, <em class="mark">no cap</em>.<br>Bugs, <em class="mark mark-pink">receipts</em>, lessons.</h1>
-      <p class="blog-lead">How CursorPie actually gets built: the weird bugs, the wrong turns and the fixes, told in plain words with the real code next to them. Technical, but we promise it&rsquo;s a fun read.</p>
+      <h1>CursorPie development blog</h1>
+      <p class="blog-lead">Notes on how CursorPie is built: the bugs we ran into, what we tried, and how we fixed them.</p>
     </div>
   </section>
 
-  <section class="wrap" aria-label="Posts">
-    <div class="post-list">
-      <a class="post-card" href="./the-pie-that-ghosted-your-fullscreen-app/">
-        <div class="pc-body">
-          <div class="meta">
-            <span class="chip lime">Bug story</span>
-            <span class="chip">macOS</span>
-            <span class="chip">Rust</span>
-            <span class="chip sky">9 min read</span>
-          </div>
-          <h2>The pie that ghosted your full-screen app</h2>
-          <p>The pie ran your action but drew nothing over full-screen apps on macOS. Two fixes, four bugs in a trench coat, and one very wrong class name.</p>
-          <span class="pc-go">Read the story <span class="icon" aria-hidden="true">&#xe13a;</span></span>
-        </div>
-        <div class="pc-art" aria-hidden="true">
-          <svg viewBox="0 0 320 240" fill="none">
-            <rect x="26" y="26" width="268" height="188" rx="18" fill="#fff8ec" stroke="#14110f" stroke-width="3"/>
-            <rect x="26" y="26" width="268" height="34" rx="18" fill="#c8ff2e" stroke="#14110f" stroke-width="3"/>
-            <circle cx="46" cy="43" r="5" fill="#14110f"/><circle cx="64" cy="43" r="5" fill="#14110f"/>
-            <circle cx="206" cy="132" r="56" fill="#ff5ea8" stroke="#14110f" stroke-width="3" stroke-dasharray="7 6"/>
-            <path d="M206 132V76M206 132l48 28M206 132l-48 28" stroke="#14110f" stroke-width="3"/>
-            <circle cx="206" cy="132" r="14" fill="#fff8ec" stroke="#14110f" stroke-width="3"/>
-            <text x="46" y="92" font-family="system-ui,sans-serif" font-weight="900" font-size="18" fill="#14110f">where did the pie go?</text>
-          </svg>
-        </div>
-      </a>
-    </div>
-
-    <div class="blog-more">
-      <p><b>More coming.</b> The changelog is full of stories nobody reads: memory that grew with every visit to Settings, hooks that Windows silently removes, and why a daily update check is the only thing CursorPie sends over the network. Tell us which one you want first.</p>
-      <a class="btn btn-sm" href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Suggest a topic <span class="icon" aria-hidden="true">&#xe13a;</span></a>
-    </div>
+  <section class="wrap post-list" aria-label="Posts">
+    <a class="post-item" href="./the-pie-that-ghosted-your-fullscreen-app/">
+      <h2>Why the pie was invisible over full-screen apps on macOS</h2>
+      <p>The pie ran your action but drew nothing over full-screen apps. The cause turned out to be four separate bugs.</p>
+      <p class="meta"><time datetime="2026-11-25">November 25, 2026</time> · 9 min read</p>
+    </a>
   </section>
+
+  <p class="wrap blog-more">Is there a part of CursorPie you would like us to write about? <a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Suggest a topic</a>.</p>
 </main>
 
 <footer class="site-footer">

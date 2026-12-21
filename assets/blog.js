@@ -12,7 +12,7 @@
     root.dataset.theme = t;
     try { localStorage.setItem('cursorpie-theme', t); } catch (e) {}
     var m = $('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', t === 'dark' ? '#100f14' : '#fff8ec');
+    if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
     $$('[data-theme-toggle]').forEach(function (b) {
       var dark = t === 'dark';
       var ic = $('.icon', b);
