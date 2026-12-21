@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.4
+
 - **New: the mouse trigger is optional.** The middle button (or the extra button you chose) no longer has to open
   the pie. **Settings > Behavior > Input** has a new switch, *Open the pie with the mouse*: turned off, CursorPie leaves
   the button to your apps (it grabs and swallows nothing) and the pie opens by the keyboard shortcut or the trackpad
