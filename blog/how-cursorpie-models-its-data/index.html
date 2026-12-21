@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="How the configuration model of CursorPie is built, how old config files keep loading, and the rules that keep the project maintainable.">
+  <title>How CursorPie models its data and stays maintainable — CursorPie Blog</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/how-cursorpie-models-its-data/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CursorPie">
+  <meta property="og:title" content="How CursorPie models its data and stays maintainable">
+  <meta property="og:description" content="How the configuration model of CursorPie is built, how old config files keep loading, and the rules that keep the project maintainable.">
+  <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/how-cursorpie-models-its-data/">
+  <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <meta property="article:published_time" content="2026-12-21">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="How CursorPie models its data and stays maintainable">
+  <meta name="twitter:description" content="How the configuration model of CursorPie is built, how old config files keep loading, and the rules that keep the project maintainable.">
+  <meta name="twitter:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "How CursorPie models its data and stays maintainable",
+    "description": "How the configuration model of CursorPie is built, how old config files keep loading, and the rules that keep the project maintainable.",
+    "datePublished": "2026-12-21",
+    "inLanguage": "en",
+    "image": "https://sebastvnd.github.io/cursorpie/assets/og-image.png",
+    "mainEntityOfPage": "https://sebastvnd.github.io/cursorpie/blog/how-cursorpie-models-its-data/",
+    "author": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" },
+    "publisher": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" }
+  }
+  </script>
+  <link rel="icon" href="../../assets/cursorpie-mark.png">
+  <script>
+    /* Saved theme before first paint, same key as the main site. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('cursorpie-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/blog.css">
+  <link rel="stylesheet" href="../../assets/apple.css">
+</head>
+<body class="blog">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-pill">
+    <a class="brand" href="../../index.html" aria-label="CursorPie home"><img src="../../assets/cursorpie-logo.png" alt="CursorPie"></a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="../../index.html#how-it-works">How it works</a>
+      <a href="../../index.html#features">Features</a>
+      <a href="../../flowhub/">Flow Hub</a>
+      <a href="../" aria-current="page" class="is-here">Blog</a>
+      <a href="../../developer/">Developers</a>
+      <a href="../../index.html#download">Download</a>
+      <a href="../../index.html?doc=docs/README.md">Docs</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="icon-btn gh" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" data-tip="Dark theme"><span class="icon" aria-hidden="true">&#xe330;</span></button>
+      <a class="btn btn-sm btn-lime topbar-cta" href="../../index.html#download">Get it <span class="icon" aria-hidden="true">&#xe20c;</span></a>
+      <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span class="burger"><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">CursorPie</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><b>Data model</b>
+      </nav>
+      <h1>How CursorPie models its data and stays maintainable</h1>
+      <p class="post-dek">The shape of the configuration, why old files still load, and the habits that keep the project easy to change.</p>
+      <p class="meta"><time datetime="2026-12-21">December 21, 2026</time> · 5 min read · Rust, design</p>
+    </div>
+  </header>
+
+  <div class="wrap post-layout">
+    <article class="post" id="post">
+
+      <aside class="tldr" aria-label="Short version">
+        <h2 id="summary">Summary</h2>
+        <ul>
+          <li>The Rust types are the schema of <code>config.json</code>. There is no second definition to keep in step.</li>
+          <li>A menu is a small tree: profiles hold slices, and a slice can hold more slices.</li>
+          <li>Every config is validated once, where it enters the program.</li>
+          <li>Old files must keep loading, and that is covered by tests.</li>
+          <li>Maintenance rules are enforced by tools where possible, not left to memory.</li>
+        </ul>
+      </aside>
+
+      <p>A pie menu looks simple: a ring of slices around the pointer. Behind it are per-app profiles, nested submenus, shortcuts, launchers and flows, running on macOS, Windows and Linux. What keeps that manageable is mostly the shape of the data.</p>
+
+      <h2 id="one-tree">One tree describes the menu</h2>
+      <p>Everything the user can configure lives in one value, <code>Config</code>. Its menu part reads like this:</p>
+<pre data-file="src/config"><code>Config -&gt; profiles[] -&gt; items[] -&gt; (Mode | Run | Submenu(items[]) | Smart)</code></pre>
+      <p>A <strong>profile</strong> is one pie and the apps it applies to. A profile without apps is the general one, used by every app that has no profile of its own. An <strong>item</strong> is one slice: a name, an icon and a kind.</p>
+<pre data-file="src/config/model.rs (shortened)"><code><span class="k">pub enum</span> ItemKind {
+    Mode { back: Action, forward: Action, extra: BTreeMap&lt;i64, Action&gt; },
+    Run(Action),
+    Submenu(Vec&lt;Item&gt;),
+    Smart(SmartSlice),
+}</code></pre>
+      <p>Because the kind is an enum, a slice is exactly one of these. There is no slice that is half submenu and half command, and the compiler points at every place that must handle a new kind.</p>
+
+      <h2 id="actions">Actions are data, not code paths</h2>
+      <p>What a slice does is also an enum: send a key, open an app or a link, run a shell command, talk to the browser extension, wait, run a flow, or run several of these in sequence.</p>
+<pre data-file="src/config/model.rs (shortened)"><code><span class="k">pub enum</span> Action {
+    Nothing,
+    Key(Shortcut),
+    OpenApp(String),
+    OpenUrl(String),
+    Command(String),
+    Browser(String),
+    Sequence(Vec&lt;Action&gt;),
+    Wait(u32),
+    Flow(String),
+}</code></pre>
+      <p>The part that watches the mouse only picks a slice and puts its action in a queue. A separate worker thread runs it. A slow action therefore does not hold up the input hook, and actions run in the order the user triggered them.</p>
+      <p>Shortcuts are stored as macOS key codes on every system, and each platform translates them at the edge. A profile shared from a Mac can be imported on Windows.</p>
+
+      <h2 id="the-types-are-the-schema">The types are the schema</h2>
+      <p>The same types are read from and written to <code>config.json</code> with serde. Nobody has to update a separate schema file, but it has one consequence worth remembering: renaming an enum variant changes the file format.</p>
+
+      <h2 id="validate-at-the-door">Validate once, at the door</h2>
+      <p>A config can be loaded from disk, imported from another person or edited in Settings. All of them pass through <code>Config::sanitize</code>, which forces the values into known limits:</p>
+      <ul>
+        <li>at most 16 profiles, and 8 slices per ring;</li>
+        <li>menus at most 5 levels deep;</li>
+        <li>timings and sizes clamped into their ranges;</li>
+        <li>a mouse trigger that cannot be switched off if nothing else could open the pie.</li>
+      </ul>
+      <p>The rest of the program can then rely on these limits instead of checking them again in many places.</p>
+
+      <h2 id="old-files">Old files keep loading</h2>
+      <p>People keep their menus for a long time, so an update must not throw them away. <code>Config</code> uses <code>#[serde(default)]</code>: a setting that is missing from an older file gets a default. A new setting needs one, and does not need a new format version. The version changes only when an old reader would misread the file, for example after a field is renamed, and then a migration is written.</p>
+      <p>The default for an old file is not always the default for a new install. New installs show icons only, while a file written before that setting existed keeps the slice names. A test holds that promise.</p>
+      <p>The limit of this approach: it protects new versions reading old files. An older version of CursorPie may not understand a file that uses a newly added kind of action.</p>
+      <p>For the bad day, a file that cannot be read is copied to <code>config.broken.json</code> before the defaults are used. Saves go through a temporary file that is then renamed, and Save in Settings keeps up to five backups.</p>
+
+      <h2 id="keeping-it-maintainable">Keeping the project maintainable</h2>
+      <p>A good model decays if changing it is risky. These are the habits that protect it:</p>
+      <ul>
+        <li><strong>Separate the jobs.</strong> Watching input, deciding what it means, doing it and drawing it are different parts, each with clear owners and threads.</li>
+        <li><strong>Keep decisions testable.</strong> Logic that needs no operating system API lives in plain functions. A bug fix starts with a failing test whenever it can be reproduced without a screen.</li>
+        <li><strong>Keep the platforms in step.</strong> System calls stay in their own folders with the same function names, and the Windows backend is type-checked on other systems too.</li>
+        <li><strong>One command checks everything.</strong> <code>cargo tools ci</code> runs the same checks as CI, with warnings treated as errors.</li>
+        <li><strong>Let a tool own the version.</strong> Nobody edits it by hand, so the manifest, the lock file and the changelog cannot drift apart unnoticed.</li>
+        <li><strong>Write down why.</strong> Comments explain reasons, and the guides in <code>src/guides/</code> describe the architecture next to the code.</li>
+        <li><strong>Add few dependencies.</strong> Each new one needs a reason.</li>
+      </ul>
+      <p>Some things still need a person: gestures, drawing and behavior after a long idle time are checked by hand. Tools cannot tell whether the pie feels right.</p>
+
+      <h2 id="adding-something">When you add something</h2>
+      <ol>
+        <li>Put it in the model, with a sensible <code>Default</code>.</li>
+        <li>If it has a range, clamp it in <code>sanitize</code>.</li>
+        <li>Test that an old file still loads.</li>
+        <li>Update the user documentation and the changelog if users will notice.</li>
+        <li>Run <code>cargo tools ci</code>.</li>
+      </ol>
+
+      <section class="post-end" aria-labelledby="more-h">
+        <h2 id="more-h">Read further</h2>
+        <p>The source is the final word: <a href="https://github.com/sebastvnd/cursorpie/blob/main/src/config/model.rs">the data model</a>, <a href="https://github.com/sebastvnd/cursorpie/blob/main/src/guides/architecture.rs">the architecture guide</a>, <a href="https://github.com/sebastvnd/cursorpie/blob/main/src/guides/config_format.rs">the config format</a> and <a href="https://github.com/sebastvnd/cursorpie/blob/main/CONTRIBUTING.md">the contributing rules</a>.</p>
+      </section>
+
+      <nav class="post-next" aria-label="More">
+        <a href="../">&larr; All posts</a>
+        <a href="../../index.html?doc=CHANGELOG.md">Changelog &rarr;</a>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="On this page"></aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand rv">
+                        <a href="../../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="../../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../../flowhub/">Flow Hub</a></li>
+          <li><a href="../">Blog</a></li>
+          <li><a href="../../index.html?doc=docs/user/configuration.md">Configuration</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="../../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../../developer/">Developers</a></li>
+          <li><a href="../../developer/kanban/">Kanban board</a></li>
+          <li><a href="../../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/blog.js" defer></script>
+</body>
+</html>
