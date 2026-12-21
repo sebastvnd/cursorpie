@@ -19,7 +19,7 @@ use std::path::Path;
 const SEAL: &str = "diag/.published";
 
 /// The version of the package in a `Cargo.toml`, from its `[package]` table.
-fn version_of(manifest: &str) -> Option<&str> {
+pub fn version_of(manifest: &str) -> Option<&str> {
     let mut in_package = false;
     for line in manifest.lines() {
         let line = line.trim();
@@ -72,6 +72,22 @@ fn content_hash(dir: &Path) -> Result<String, String> {
         all.update(format!("{name}\0{}\n", hex_of(&text)).as_bytes());
     }
     Ok(all.finish_hex())
+}
+
+/// The version of `diag/Cargo.toml`.
+///
+/// # Errors
+/// When the file cannot be read or has no version.
+pub fn manifest_version(root: &Path) -> Result<String, String> {
+    let text = fs::read_to_string(root.join("diag/Cargo.toml"))
+        .map_err(|e| format!("diag/Cargo.toml: {e}"))?;
+    let version = version_of(&text).ok_or("diag/Cargo.toml has no version")?;
+    Ok(version.to_string())
+}
+
+/// The version the seal records, when there is a seal.
+pub fn sealed_version(root: &Path) -> Option<String> {
+    sealed(root).map(|(version, _)| version)
 }
 
 /// The sealed version and hash, when there is a seal.

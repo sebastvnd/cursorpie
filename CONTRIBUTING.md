@@ -120,6 +120,7 @@ package (standard library only, never part of the app) and behave the same on ma
 | `cargo tools ci --quick` | only the checks that take seconds (formatting, version files, log lines) |
 | `cargo tools check` | `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md` agree on the version |
 | `cargo tools bump LEVEL` | raises the version and prepares the changelog (see [Releasing](#releasing)) |
+| `cargo tools release LEVEL` | releases to GitHub and crates.io in one command; also `release status` and `release resume` (see [Releasing](#releasing)) |
 | `cargo tools commit-msg FILE` | checks a commit message (the `commit-msg` hook runs it) |
 | `cargo tools diag [FILE]` | reads a debug log of the app (`CURSORPIE_DEBUG=1`) and says where positions stop agreeing, see [docs/DEBUGGING.md](docs/DEBUGGING.md) |
 | `cargo tools log VIEW` | other views of a debug log: `summary`, `timeline`, `grep`, `slow`, `diff`, `follow`, `report` (see [docs/DEBUGGING.md](docs/DEBUGGING.md)) |
@@ -400,6 +401,23 @@ cargo tools bump minor             # 2. do it
 cargo tools bump minor --commit    #    or do it, commit "Release X.Y.Z" and tag vX.Y.Z
 cargo tools check                  # verify the files agree (also part of cargo tools ci)
 ```
+
+### One command: `cargo tools release`
+
+```sh
+cargo tools release patch --dry-run           # check and show the steps, change nothing
+cargo tools release patch -m "Fix the thing"  # commit the work, then release it
+cargo tools release status                    # do GitHub and crates.io agree? exit 1 if not
+cargo tools release resume                    # finish a release that stopped half way
+```
+
+A release runs in this order: commit (only with `-m`, which adds **every** changed and new file, so read the list
+of a dry run first), `cargo tools ci`, publish and seal `cursorpie-diag` when its version is new, `bump --commit`,
+`cargo publish --dry-run`, push `main` and the tag, `cargo publish`, and a check that both places have the version.
+It runs only on `main`. A push and a publish cannot be taken back. Raising the version of `diag/` stays manual.
+
+`resume` publishes what the tag of the version in `Cargo.toml` holds, from a temporary worktree, and pushes `main`
+no further than that tag. The tool needs `git` and `curl`.
 
 ### Which level
 

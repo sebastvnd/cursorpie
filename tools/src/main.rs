@@ -10,6 +10,7 @@
 //! | `ci` | `ci.rs` | runs every check the CI workflow runs |
 //! | `check` | `bump.rs` | `Cargo.toml`, `Cargo.lock` and `CHANGELOG.md` agree |
 //! | `bump` | `bump.rs` | raises the version and prepares the changelog |
+//! | `release` | `release.rs` | releases to GitHub and crates.io in one command, `status`, `resume` |
 //! | `hooks` | `hooks.rs` | turns the Git hooks of `.githooks/` on or off |
 //! | `commit-msg` | `commit_msg.rs` | checks a commit message |
 //! | `diag` | `diag.rs` | reads a debug log of the app (`CURSORPIE_DEBUG=1`) and says where the chain broke |
@@ -40,6 +41,7 @@ mod install;
 mod kanban;
 mod lint;
 mod logview;
+mod release;
 mod sha256;
 mod stamp;
 mod user;
@@ -73,6 +75,11 @@ Commands:
       --any-branch   allow --commit on a branch other than main
       --since REV    take the changelog from the commits after REV (default: the last v* tag)
 
+  release <patch|minor|major> [-m MESSAGE] [--dry-run]
+                               commit (with -m), run ci, publish diag/ when new, bump and tag, push
+                               to GitHub, publish to crates.io, check both. Cannot be undone
+  release status               do GitHub and crates.io have this version? exit code 1 if not
+  release resume [--dry-run]   finish a release that stopped: push the tag, publish what is missing
   diag-seal                    after `cargo publish -p cursorpie-diag`: record what was published, so
                                `check` notices a change to diag/ that still has the published version
   hooks <install|uninstall>    turn the Git hooks of .githooks/ on or off for this clone
@@ -167,6 +174,8 @@ enum Task {
     Check { tag: Option<String> },
     /// Raise the version.
     Bump(bump::Level, bump::Options),
+    /// Release to GitHub and crates.io.
+    Release(release::Action),
     /// Record the published state of `diag/`.
     DiagSeal,
     /// Turn the Git hooks on or off.
@@ -209,6 +218,7 @@ fn parse_command<I: IntoIterator<Item = String>>(args: I) -> Result<Task, String
         "diag-seal" if rest.is_empty() => Ok(Task::DiagSeal),
         "bump" => bump::parse_args(rest.iter().cloned())
             .map(|(level, options)| Task::Bump(level, options)),
+        "release" => release::parse_args(rest).map(Task::Release),
         "hooks" => hooks::parse_args(rest).map(Task::Hooks),
         "commit-msg" => match rest {
             [file] => Ok(Task::CommitMsg(PathBuf::from(file))),
@@ -308,6 +318,7 @@ fn run(root: &Path, task: Task) -> Result<ExitCode, String> {
         Task::Ci { quick, force } => Ok(ci::run(root, quick, force)),
         Task::Check { tag } => bump::run_check(root, tag.as_deref()),
         Task::Bump(level, options) => bump::run(root, level, options),
+        Task::Release(action) => release::run(root, &action),
         Task::DiagSeal => diagseal::seal(root).map(|()| ExitCode::SUCCESS),
         Task::Hooks(action) => hooks::run(root, action),
         Task::CommitMsg(file) => commit_msg::run(&file),

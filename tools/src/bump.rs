@@ -52,7 +52,7 @@ const PACKAGE: &str = "cursorpie";
 /// Heading of the section where notes collect between releases.
 const UNRELEASED: &str = "## Unreleased";
 /// The branch releases are cut from. `--commit` refuses any other, unless `--any-branch` is given.
-const RELEASE_BRANCH: &str = "main";
+pub const RELEASE_BRANCH: &str = "main";
 
 // ---------------------------------------------------------------------------------------------
 // Versions
@@ -758,6 +758,28 @@ pub fn run(root: &Path, level: Level, options: Options) -> Result<ExitCode, Stri
     }
     print_report(&report, options.dry_run, committing);
     Ok(ExitCode::SUCCESS)
+}
+
+/// The version of `Cargo.toml`.
+///
+/// # Errors
+/// When the file cannot be read or has no version.
+pub fn current_version(root: &Path) -> Result<String, String> {
+    let text =
+        std::fs::read_to_string(root.join(CARGO_TOML)).map_err(|e| format!("{CARGO_TOML}: {e}"))?;
+    Ok(package_version(&text)?.to_string())
+}
+
+/// The version `bump LEVEL` would release, after every check a dry run makes. Writes nothing.
+///
+/// # Errors
+/// When the version files disagree or there are no notes for the release.
+pub fn planned_version(root: &Path, level: Level) -> Result<String, String> {
+    let current = Version::parse(&current_version(root)?)?;
+    let report = bump(root, level, true, false, || {
+        subjects_since(root, None, current)
+    })?;
+    Ok(report.new.to_string())
 }
 
 /// Prints the result of `check` and picks the exit code: success only when everything agrees.
