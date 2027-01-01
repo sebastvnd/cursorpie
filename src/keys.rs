@@ -50,6 +50,9 @@ pub mod key {
     pub const UP: u16 = 126;
     /// F13 (a safe default for a new shortcut slice).
     pub const F13: u16 = 105;
+    /// Print Screen. Mac keyboards have no such key, so it has no macOS code: CursorPie's own
+    /// codes start at 200.
+    pub const PRINT_SCREEN: u16 = 200;
 }
 
 /// One shortcut = any key code + modifier combination (recorded from the keyboard).
@@ -257,6 +260,7 @@ pub fn special_name(code: u16) -> Option<&'static str> {
         124 => "Right",
         125 => "Down",
         126 => "Up",
+        200 => "Print Screen",
         _ => return None,
     })
 }

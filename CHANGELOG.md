@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fix: Print Screen could not be recorded as a shortcut.** On Windows, pressing PrtSc while recording did its
+  normal job (or opened your screenshot tool) and nothing was saved. It can now be recorded for a slice, and with a
+  modifier as the combination that opens the pie.
+
 ## 0.10.4
 
 - **New: the mouse trigger is optional.** The middle button (or the extra button you chose) no longer has to open

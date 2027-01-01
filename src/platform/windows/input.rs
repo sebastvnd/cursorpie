@@ -85,8 +85,10 @@ fn send(input: INPUT) {
 
 /// Sends a modifier or the main key down or up.
 fn key_event(vk: u16, extended: bool, up: bool) {
-    // SAFETY: plain lookup.
-    let scan = unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_VSC) } as u16;
+    let scan = keymap::send_scan_override(vk).unwrap_or_else(|| {
+        // SAFETY: plain lookup.
+        unsafe { MapVirtualKeyW(vk as u32, MAPVK_VK_TO_VSC) as u16 }
+    });
     let mut flags = 0;
     if extended {
         flags |= KEYEVENTF_EXTENDEDKEY;

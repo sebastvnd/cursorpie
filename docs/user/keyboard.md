@@ -65,6 +65,10 @@ Pick one that no other program uses. Systems often keep some for themselves: Cmd
 alone as modifier where a bare Alt press opens a menu. On Linux X11 a combination that another program already holds
 cannot be used.
 
+**Print Screen** (PrtSc) can be recorded on Windows and Linux X11, both for a slice that sends it and, together with a
+modifier, for the combination that opens the pie. A slice that sends Print Screen presses the key for your screenshot
+tool. Alt + Print Screen is not recorded on Windows.
+
 ## Where it works
 
 | System | Keyboard shortcut |

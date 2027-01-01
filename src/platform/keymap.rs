@@ -120,7 +120,15 @@ const SPECIAL_KEYS: &[(u16, u16, bool)] = &[
     (72, 0xAF, false),  // Volume Up
     (73, 0xAE, false),  // Volume Down
     (74, 0xAD, false),  // Mute
+    (200, 0x2C, true),  // Print Screen
 ];
+
+/// The scan code to send with `vk` where `MapVirtualKeyW` gives the wrong one. For VK_SNAPSHOT it
+/// answers 0x54 (Alt+SysRq), while the Print Screen key itself is the extended 0x37, which is what
+/// programs that read scan codes look for.
+pub fn send_scan_override(vk: u16) -> Option<u16> {
+    (vk == 0x2C).then_some(0x37)
+}
 
 /// Scan code of the layout key at macOS position `code`.
 pub fn scancode_for(code: u16) -> Option<u16> {
@@ -177,6 +185,18 @@ pub fn code_for_event(vk: u16, scan: u16, extended: bool) -> Option<u16> {
 mod tests {
     use super::*;
     use crate::keys::special_name;
+
+    #[test]
+    fn print_screen_can_be_recorded_and_sent() {
+        // the hook reports the key as extended VK_SNAPSHOT: without a code it passed through to
+        // Windows or a screenshot tool instead of being recorded
+        assert_eq!(code_for_event(0x2C, 0x37, true), Some(200));
+        assert_eq!(vk_for(200), Some((0x2C, true)));
+        assert_eq!(special_name(200), Some("Print Screen"));
+        // sent with the scan code of the real key, not the Alt+SysRq one
+        assert_eq!(send_scan_override(0x2C), Some(0x37));
+        assert_eq!(send_scan_override(0x0D), None);
+    }
 
     #[test]
     fn no_duplicate_entries() {
@@ -339,6 +359,7 @@ const LINUX_SPECIAL_KEYS: &[(u16, u16)] = &[
     (72, 115),  // Volume Up
     (73, 114),  // Volume Down
     (74, 113),  // Mute
+    (200, 99),  // Print Screen
 ];
 
 /// Linux key codes of the left modifier keys, in the order a shortcut presses them:
