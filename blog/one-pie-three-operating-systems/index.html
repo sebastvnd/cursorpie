@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Why supporting macOS, Windows and Linux at once is difficult for CursorPie, and the challenges still ahead.">
+  <title>One pie, three operating systems: what is hard, and what comes next — CursorPie Blog</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/one-pie-three-operating-systems/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CursorPie">
+  <meta property="og:title" content="One pie, three operating systems: what is hard, and what comes next">
+  <meta property="og:description" content="Why supporting macOS, Windows and Linux at once is difficult for CursorPie, and the challenges still ahead.">
+  <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/one-pie-three-operating-systems/">
+  <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <meta property="article:published_time" content="2027-01-01">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="One pie, three operating systems: what is hard, and what comes next">
+  <meta name="twitter:description" content="Why supporting macOS, Windows and Linux at once is difficult for CursorPie, and the challenges still ahead.">
+  <meta name="twitter:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "One pie, three operating systems: what is hard, and what comes next",
+    "description": "Why supporting macOS, Windows and Linux at once is difficult for CursorPie, and the challenges still ahead.",
+    "datePublished": "2027-01-01",
+    "inLanguage": "en",
+    "image": "https://sebastvnd.github.io/cursorpie/assets/og-image.png",
+    "mainEntityOfPage": "https://sebastvnd.github.io/cursorpie/blog/one-pie-three-operating-systems/",
+    "author": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" },
+    "publisher": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" }
+  }
+  </script>
+  <link rel="icon" href="../../assets/cursorpie-mark.png">
+  <script>
+    /* Saved theme before first paint, same key as the main site. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('cursorpie-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/blog.css">
+  <link rel="stylesheet" href="../../assets/apple.css">
+</head>
+<body class="blog">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-pill">
+    <a class="brand" href="../../index.html" aria-label="CursorPie home"><img src="../../assets/cursorpie-logo.png" alt="CursorPie"></a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="../../index.html#how-it-works">How it works</a>
+      <a href="../../index.html#features">Features</a>
+      <a href="../../flowhub/">Flow Hub</a>
+      <a href="../" aria-current="page" class="is-here">Blog</a>
+      <a href="../../developer/">Developers</a>
+      <a href="../../index.html#download">Download</a>
+      <a href="../../index.html?doc=docs/README.md">Docs</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="icon-btn gh" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" data-tip="Dark theme"><span class="icon" aria-hidden="true">&#xe330;</span></button>
+      <a class="btn btn-sm btn-lime topbar-cta" href="../../index.html#download">Get it <span class="icon" aria-hidden="true">&#xe20c;</span></a>
+      <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span class="burger"><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">CursorPie</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><b>Cross-platform</b>
+      </nav>
+      <h1>One pie, three operating systems: what is hard, and what comes next</h1>
+      <p class="post-dek">Why supporting macOS, Windows and Linux at once is difficult for CursorPie, and the challenges still ahead.</p>
+      <p class="meta"><time datetime="2027-01-01">January 1, 2027</time> · 3 min read · Rust, cross-platform</p>
+    </div>
+  </header>
+
+  <div class="wrap post-layout">
+    <article class="post" id="post">
+
+      <aside class="tldr" aria-label="Short version">
+          <h2 id="summary">Summary</h2>
+          <ul>
+            <li>CursorPie has to watch the mouse, draw over other apps and send input, and each system treats all three differently.</li>
+            <li>One gesture state machine is shared. The system calls live in separate backends.</li>
+            <li>Windows is stable, macOS is supported, Linux X11 is pre-stable and Wayland is experimental.</li>
+            <li>The biggest challenges ahead are testing Wayland on real desktops, code signing and OS changes we do not control.</li>
+          </ul>
+        </aside>
+
+        <h2 id="one-idea">One idea, three sets of rules</h2>
+        <p>The idea is small: hold a button, move toward a slice, release. To do that, a program has to see the button while another app has focus, draw next to the pointer and then act on that app. These are exactly the things operating systems guard.</p>
+        <p>CursorPie keeps the decisions in shared Rust code and puts system calls behind backends that offer the same function names. A missing function is a compile error on that system. It does not make the systems behave alike.</p>
+
+        <h2 id="macos">macOS: permissions and Spaces</h2>
+        <p>Watching the mouse needs the Accessibility permission, and an ad-hoc signed build may lose it after a rebuild. A full-screen app lives in its own Space, so the pie has to join it explicitly. macOS also has no public call that moves another app’s window to the current Space. Our option for that uses private calls, is experimental and may stop working in any release.</p>
+
+        <h2 id="windows">Windows: trust and privilege</h2>
+        <p>CursorPie uses low-level hooks and sends shortcuts, which is also what a keylogger does. Without a code signing certificate, antivirus software, SmartScreen or Smart App Control may block it before it can show a message. Programs running as administrator ignore its input unless it runs as administrator too. Store apps share one host process, so profiles cannot tell them apart.</p>
+
+        <h2 id="linux">Linux: two worlds</h2>
+        <p>On X11 CursorPie needs no permission. Wayland does not let a program watch other programs’ mouse buttons, so CursorPie reads the mouse through <code>/dev/input</code> and needs a udev rule. Each compositor also needs its own adapter to say which app is where: KDE Plasma, Hyprland, GNOME with an extension and Sway have one, COSMIC and niri do not. A key combination cannot open the pie on Wayland at all.</p>
+
+        <h2 id="testing">The cost of testing</h2>
+        <p>Code for one system can break while you work on another. Recently an unused import broke the Windows build, and a new compiler lint failed on the installer. Each fix was one line, but both had to be found. <code>cargo tools ci</code> type-checks the Windows backend from any system and decision logic is unit tested without a screen. Neither replaces trying the app on a real machine.</p>
+
+        <h2 id="ahead">What lies ahead</h2>
+        <ul>
+          <li><strong>Wayland on real hardware.</strong> It is written and tested with recorded input, but not yet run on a real Plasma, GNOME, Hyprland or Sway session. Plasma 6.8 and GNOME 50 no longer offer X11, so this matters most.</li>
+          <li><strong>Finishing X11.</strong> The manual checklist on real desktops is still being completed, and Linux has no tray icon yet.</li>
+          <li><strong>Code signing.</strong> It is the lasting fix for blocked downloads on Windows.</li>
+          <li><strong>Moving platforms.</strong> A macOS or compositor update can break behavior that worked the day before.</li>
+          <li><strong>Open cards.</strong> A popup that does not follow the main window to another display, and a Windows start-at-login problem, are in the backlog.</li>
+        </ul>
+        <p>Reports from real desktops help the most. Include your system, desktop, session type and display scaling.</p>
+
+        <section class="post-end" aria-labelledby="more-h">
+          <h2 id="more-h">Read further</h2>
+          <p><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a>, <a href="../../index.html?doc=docs/user/linux.md">CursorPie on Linux</a> and the <a href="../../developer/kanban/">Kanban board</a>.</p>
+        </section>
+
+        <nav class="post-next" aria-label="More">
+        <a href="../">&larr; All posts</a>
+        <a href="../../index.html?doc=CHANGELOG.md">Changelog &rarr;</a>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="On this page"></aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand rv">
+                        <a href="../../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="../../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../../flowhub/">Flow Hub</a></li>
+          <li><a href="../">Blog</a></li>
+          <li><a href="../../index.html?doc=docs/user/configuration.md">Configuration</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="../../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../../developer/">Developers</a></li>
+          <li><a href="../../developer/kanban/">Kanban board</a></li>
+          <li><a href="../../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/blog.js" defer></script>
+</body>
+</html>
