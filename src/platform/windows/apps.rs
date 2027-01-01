@@ -32,8 +32,8 @@ use windows_sys::Win32::System::Diagnostics::ToolHelp::{
     CreateToolhelp32Snapshot, PROCESSENTRY32W, Process32FirstW, Process32NextW, TH32CS_SNAPPROCESS,
 };
 use windows_sys::Win32::System::Threading::{
-    AttachThreadInput, GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenProcess,
-    OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
+    GetCurrentProcess, GetCurrentProcessId, GetCurrentThreadId, OpenProcess, OpenProcessToken,
+    PROCESS_QUERY_LIMITED_INFORMATION, QueryFullProcessImageNameW,
 };
 use windows_sys::Win32::UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI};
 use windows_sys::Win32::UI::Shell::{SHFILEINFOW, SHGFI_ICON, SHGFI_LARGEICON, SHGetFileInfoW};
@@ -678,20 +678,10 @@ pub(super) fn bring_to_front(exe: &str, hwnd: HWND) {
             ShowWindow(hwnd, SW_RESTORE);
         }
         // a process may only take the foreground while it shares input state with it
-        let fg = GetForegroundWindow();
-        let fg_thread = if fg.is_null() {
-            0
-        } else {
-            GetWindowThreadProcessId(fg, std::ptr::null_mut())
-        };
-        let me = GetCurrentThreadId();
-        let attached =
-            fg_thread != 0 && fg_thread != me && AttachThreadInput(me, fg_thread, 1) != 0;
+        let attached = super::window::attach_input(GetForegroundWindow());
         BringWindowToTop(hwnd);
         SetForegroundWindow(hwnd);
-        if attached {
-            AttachThreadInput(me, fg_thread, 0);
-        }
+        super::window::detach_input(attached);
     }
     for _ in 0..30 {
         std::thread::sleep(Duration::from_millis(15));

@@ -25,10 +25,10 @@ use windows_sys::Win32::System::Threading::{AttachThreadInput, GetCurrentThreadI
 use windows_sys::Win32::UI::Shell::{DefSubclassProc, RemoveWindowSubclass, SetWindowSubclass};
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     BringWindowToTop, GWL_EXSTYLE, GWL_STYLE, GetForegroundWindow, GetWindowLongW,
-    GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, STYLESTRUCT, SW_RESTORE,
-    SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SetForegroundWindow,
-    SetWindowLongW, SetWindowPos, ShowWindow, WM_NCCALCSIZE, WM_NCDESTROY, WM_NCPAINT,
-    WM_STYLECHANGING,
+    GetWindowThreadProcessId, IsHungAppWindow, IsIconic, IsWindow, IsWindowVisible, STYLESTRUCT,
+    SW_RESTORE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    SetForegroundWindow, SetWindowLongW, SetWindowPos, ShowWindow, WM_NCCALCSIZE, WM_NCDESTROY,
+    WM_NCPAINT, WM_STYLECHANGING,
 };
 
 /// Id of our subclass (any value; it only has to be the same for install and removal).
@@ -157,27 +157,21 @@ fn prime_first_show(hwnd: HWND) {
         if IsWindowVisible(hwnd) == 0 {
             return; // not shown yet: try again next frame, do not mark this done
         }
-        PRIMED_ONCE.store(true, Ordering::Relaxed);
         let previous = GetForegroundWindow();
+        if !previous.is_null() && IsHungAppWindow(previous) != 0 {
+            return; // taking the focus from a hung program can freeze us: try a later frame
+        }
+        PRIMED_ONCE.store(true, Ordering::Relaxed);
         if previous == hwnd {
             return; // already the foreground window somehow: nothing to prime
         }
-        let fg_thread = if previous.is_null() {
-            0
-        } else {
-            GetWindowThreadProcessId(previous, std::ptr::null_mut())
-        };
-        let me = GetCurrentThreadId();
-        let attached =
-            fg_thread != 0 && fg_thread != me && AttachThreadInput(me, fg_thread, 1) != 0;
+        let attached = attach_input(previous);
         BringWindowToTop(hwnd);
         SetForegroundWindow(hwnd);
         if !previous.is_null() {
             SetForegroundWindow(previous);
         }
-        if attached {
-            AttachThreadInput(me, fg_thread, 0);
-        }
+        detach_input(attached);
         diag::log!(
             "win",
             "prime_first_show",
@@ -200,6 +194,33 @@ pub fn foreground_is_own() -> bool {
         let mut pid = 0u32;
         GetWindowThreadProcessId(fg, &mut pid);
         pid == GetCurrentProcessId()
+    }
+}
+
+/// Shares this thread's input state with the thread of `front`, the window in front, which is what
+/// lets a process take the foreground. Returns both thread ids when attached, for [`detach_input`].
+/// Never attaches to a program that stopped responding (see `platform::may_attach_input`).
+pub(super) fn attach_input(front: HWND) -> Option<(u32, u32)> {
+    if front.is_null() {
+        return None;
+    }
+    // SAFETY: plain queries and an attachment that the caller undoes; a stale handle only makes
+    // the calls fail.
+    unsafe {
+        let theirs = GetWindowThreadProcessId(front, std::ptr::null_mut());
+        let me = GetCurrentThreadId();
+        let hung = IsHungAppWindow(front) != 0;
+        (crate::platform::may_attach_input(theirs, me, hung)
+            && AttachThreadInput(me, theirs, 1) != 0)
+            .then_some((me, theirs))
+    }
+}
+
+/// Undoes [`attach_input`].
+pub(super) fn detach_input(attached: Option<(u32, u32)>) {
+    if let Some((me, theirs)) = attached {
+        // SAFETY: detaches the two threads attached a moment ago.
+        unsafe { AttachThreadInput(me, theirs, 0) };
     }
 }
 
@@ -354,19 +375,10 @@ fn take_pending_raise(hwnd: HWND) {
         }
         // a process may only take the foreground while it shares input state with the window in
         // front: attach to its thread for the duration of the call (no synthetic key needed)
-        let fg_thread = if fg.is_null() {
-            0
-        } else {
-            GetWindowThreadProcessId(fg, std::ptr::null_mut())
-        };
-        let me = GetCurrentThreadId();
-        let attached =
-            fg_thread != 0 && fg_thread != me && AttachThreadInput(me, fg_thread, 1) != 0;
+        let attached = attach_input(fg);
         BringWindowToTop(hwnd);
         SetForegroundWindow(hwnd);
-        if attached {
-            AttachThreadInput(me, fg_thread, 0);
-        }
+        detach_input(attached);
     }
 }
 

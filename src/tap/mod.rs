@@ -731,6 +731,7 @@ mod tests {
     fn a_press_while_settings_is_open_starts_no_gesture_and_runs_nothing() {
         let _s = serial();
         PAUSED.store(false, Ordering::SeqCst);
+        let _factory = FactoryConfig::set();
         let _open = SettingsOpen::set();
         let (n, rx) = notifier();
         let st = idle();
@@ -763,6 +764,7 @@ mod tests {
     fn the_pie_works_again_once_settings_is_closed() {
         let _s = serial();
         PAUSED.store(false, Ordering::SeqCst);
+        let _factory = FactoryConfig::set();
         {
             let _open = SettingsOpen::set();
             let (n, _rx) = notifier();

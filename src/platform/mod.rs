@@ -464,9 +464,26 @@ pub fn spawn_reaped(cmd: &mut Command) {
     }
 }
 
+/// Whether to share input state with the thread of the window in front (`AttachThreadInput`, on
+/// Windows). Never with a program that stopped responding: the two threads then handle input as
+/// one, so ours can freeze along with it.
+#[cfg(any(test, windows, feature = "check-windows"))]
+#[cfg_attr(not(windows), allow(dead_code))] // type-checked only on other systems
+pub(crate) fn may_attach_input(front_thread: u32, own_thread: u32, front_hung: bool) -> bool {
+    front_thread != 0 && front_thread != own_thread && !front_hung
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn input_is_never_attached_to_a_hung_or_missing_program() {
+        assert!(may_attach_input(7, 3, false));
+        assert!(!may_attach_input(7, 3, true), "a hung program");
+        assert!(!may_attach_input(0, 3, false), "no window in front");
+        assert!(!may_attach_input(3, 3, false), "our own thread");
+    }
 
     #[test]
     fn the_primary_modifier_differs_per_os() {
