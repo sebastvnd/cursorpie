@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="A friendly guide to CursorPie flows: build your first one step by step, make it ask questions and avoid common mistakes.">
+  <title>Your first flow: let one slice do several things for you — CursorPie Blog</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/your-first-cursorpie-flow/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CursorPie">
+  <meta property="og:title" content="Your first flow: let one slice do several things for you">
+  <meta property="og:description" content="A friendly guide to CursorPie flows: build your first one step by step, make it ask questions and avoid common mistakes.">
+  <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/your-first-cursorpie-flow/">
+  <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <meta property="article:published_time" content="2027-01-01">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Your first flow: let one slice do several things for you">
+  <meta name="twitter:description" content="A friendly guide to CursorPie flows: build your first one step by step, make it ask questions and avoid common mistakes.">
+  <meta name="twitter:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Your first flow: let one slice do several things for you",
+    "description": "A friendly guide to CursorPie flows: build your first one step by step, make it ask questions and avoid common mistakes.",
+    "datePublished": "2027-01-01",
+    "inLanguage": "en",
+    "image": "https://sebastvnd.github.io/cursorpie/assets/og-image.png",
+    "mainEntityOfPage": "https://sebastvnd.github.io/cursorpie/blog/your-first-cursorpie-flow/",
+    "author": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" },
+    "publisher": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" }
+  }
+  </script>
+  <link rel="icon" href="../../assets/cursorpie-mark.png">
+  <script>
+    /* Saved theme before first paint, same key as the main site. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('cursorpie-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/blog.css">
+  <link rel="stylesheet" href="../../assets/apple.css">
+</head>
+<body class="blog">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-pill">
+    <a class="brand" href="../../index.html" aria-label="CursorPie home"><img src="../../assets/cursorpie-logo.png" alt="CursorPie"></a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="../../index.html#how-it-works">How it works</a>
+      <a href="../../index.html#features">Features</a>
+      <a href="../../flowhub/">Flow Hub</a>
+      <a href="../" aria-current="page" class="is-here">Blog</a>
+      <a href="../../developer/">Developers</a>
+      <a href="../../index.html#download">Download</a>
+      <a href="../../index.html?doc=docs/README.md">Docs</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="icon-btn gh" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" data-tip="Dark theme"><span class="icon" aria-hidden="true">&#xe330;</span></button>
+      <a class="btn btn-sm btn-lime topbar-cta" href="../../index.html#download">Get it <span class="icon" aria-hidden="true">&#xe20c;</span></a>
+      <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span class="burger"><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">CursorPie</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><b>Flows</b>
+      </nav>
+      <h1>Your first flow: let one slice do several things for you</h1>
+      <p class="post-dek">A friendly guide to CursorPie flows: build your first one step by step, make it ask questions and avoid common mistakes.</p>
+      <p class="meta"><time datetime="2027-01-01">January 1, 2027</time> · 5 min read · Guide, flows</p>
+    </div>
+  </header>
+
+  <div class="wrap post-layout">
+    <article class="post" id="post">
+
+      <aside class="tldr" aria-label="Short version">
+          <h2 id="summary">Summary</h2>
+          <ul>
+            <li>A flow is a list of steps that one slice of your pie runs for you.</li>
+            <li>You build it with blocks: drag them, connect them, fill them in.</li>
+            <li>Start with three or four steps and grow from there.</li>
+            <li>Only use flows from people you trust.</li>
+          </ul>
+        </aside>
+
+        <h2 id="what">What is a flow?</h2>
+        <p>Think about something you do many times a day. You copy a sentence, open your notes, wait for the window and paste. None of it is hard, but it interrupts you every time. A flow does those steps for you, in order, when you choose one slice of the pie.</p>
+        <p>You do not need to know how to program. A flow looks like a small map: boxes called <strong>blocks</strong>, joined by lines called <strong>wires</strong>. It begins at <strong>Start</strong>, follows the wires and finishes at <strong>End</strong>.</p>
+
+        <h2 id="idea">Before you build, write it down</h2>
+        <p>Say the job out loud, one action at a time, the way you would explain it to a friend sitting at your computer. “Copy the text. Open my notes. Wait a moment. Paste.” Each sentence will become one block. If you cannot say it in short steps yet, do it by hand once and watch what you press.</p>
+        <p>A good first flow is short, harmless and something you really repeat. Leave anything that deletes or sends for later.</p>
+
+        <h2 id="first">Your first flow: save a quote to your notes</h2>
+        <ol>
+          <li>Open Settings, go to the <strong>Flow</strong> section and press <strong>+</strong>. Give the flow a name such as “Save quote”.</li>
+          <li>Press <strong>Add block</strong> and add a shortcut block. Record your usual copy shortcut.</li>
+          <li>Add a block that opens an app, and pick your notes app.</li>
+          <li>Add a wait. Half a second is a good start.</li>
+          <li>Add another shortcut block and record your paste shortcut.</li>
+          <li>Press <strong>Save</strong>.</li>
+        </ol>
+        <p>Blocks added this way are already connected one after another. To change the order, drag from the dot on the right of a block to the dot on the left of another.</p>
+        <p>Why the wait? Apps need a moment to appear. If you paste too early, the text goes nowhere or into the wrong window. If that happens, make the wait a little longer.</p>
+
+        <h2 id="slice">Put it on your pie</h2>
+        <p>A flow does nothing until a slice uses it. Go to the <strong>Menu</strong> section, choose a slice, set its action to <strong>Flow</strong>, pick your flow and save. Now select some text, open the pie and choose the slice.</p>
+        <p>Give the slice a short name and an icon you recognise at a glance. After a few days your hand will remember the direction, and you will not read the label anymore.</p>
+
+        <h2 id="ask">Let your flow ask a question</h2>
+        <p>Some jobs change every time. Say you often search the web for something. Add an <strong>Ask</strong> block with the question “What are you looking for?” and keep the answer under the name <code>topic</code>. Then add a block that opens a web address such as <code>https://duckduckgo.com/?q={{topic|url}}</code>.</p>
+        <p>The part in double braces is a placeholder. CursorPie puts your answer there, and <code>url</code> makes spaces and symbols safe for a web address. The named answer is called a <strong>variable</strong>: simply a labelled box that holds some text.</p>
+        <p>What if you close the question without answering? Add an <strong>If</strong> block after Ask that checks whether <code>ok</code> equals 1, and open the page only on its <em>then</em> side. Add the If first, then connect the wires and check that both sides lead where you expect.</p>
+
+        <h2 id="more">Choices and repetition</h2>
+        <p>Once the basics feel comfortable, flows can do more:</p>
+        <ul>
+          <li><strong>If</strong> takes one path or another, depending on a value.</li>
+          <li><strong>Repeat</strong> does a few steps a number of times.</li>
+          <li><strong>For each item</strong> goes through a list, one entry at a time.</li>
+          <li><strong>System</strong> blocks can show a notification, read the clipboard, speak a text or save a screenshot.</li>
+          <li><strong>Call</strong> runs another flow, so you can reuse steps you already built.</li>
+        </ul>
+        <p>You do not have to learn them all. Add one when a job actually needs it.</p>
+
+        <h2 id="wrong">When something does not work</h2>
+        <p>The editor helps while you draw. A <strong>red</strong> wire cannot work, for instance because it uses a variable that nothing has set. An <strong>amber</strong> wire is probably a mistake, such as pressing a shortcut right after opening an app with no wait. Hover over the <strong>!</strong> to read why.</p>
+        <p>If a step fails while the flow runs, the flow goes on, and CursorPie shows a notification naming the block, unless your flow checks for the failure itself. A few habits make fixing it easier:</p>
+        <ul>
+          <li>Test after every one or two new blocks, not after twenty.</li>
+          <li>Try it in an empty document, where a wrong paste does no harm.</li>
+          <li>Look for blocks marked <em>not wired</em>: they never run.</li>
+          <li>Use <strong>Tidy</strong> when the canvas gets messy, and <strong>Undo</strong> when you regret a change.</li>
+        </ul>
+
+        <h2 id="ready">Borrow instead of starting from zero</h2>
+        <p>The <a href="../../flowhub/">Flow Hub</a> has ready-made flows you can install or download and then import. Opening one is also a good way to learn: follow the wires and change one thing at a time.</p>
+        <p>You can also press <strong>New flow</strong>, choose <strong>Build it with AI</strong> and describe what you want. CursorPie copies a kit to your clipboard for the AI tool you use, and you import the file it gives back. Read the result before you run it.</p>
+
+        <h2 id="safe">Stay safe</h2>
+        <p>Some blocks can run commands or write files on your computer. CursorPie draws them in red and warns you when you import them. Treat a flow from a stranger like a program from a stranger. If you do not understand what a red block does, do not run it.</p>
+
+        <h2 id="next">Where to go next</h2>
+        <p>Pick one small annoyance from today and turn it into a flow. Three blocks that you use every day are worth more than thirty that you never open. When it works well, press the export button and share it with someone who has the same annoyance.</p>
+
+        <section class="post-end" aria-labelledby="more-h">
+          <h2 id="more-h">Read further</h2>
+          <p><a href="../../index.html?doc=docs/user/flows.md">Flows in the user guide</a> and the <a href="../../flowhub/">Flow Hub</a>.</p>
+        </section>
+
+        <nav class="post-next" aria-label="More">
+        <a href="../">&larr; All posts</a>
+        <a href="../../index.html?doc=CHANGELOG.md">Changelog &rarr;</a>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="On this page"></aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand rv">
+                        <a href="../../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="../../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../../flowhub/">Flow Hub</a></li>
+          <li><a href="../">Blog</a></li>
+          <li><a href="../../index.html?doc=docs/user/configuration.md">Configuration</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="../../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../../developer/">Developers</a></li>
+          <li><a href="../../developer/kanban/">Kanban board</a></li>
+          <li><a href="../../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/blog.js" defer></script>
+</body>
+</html>
