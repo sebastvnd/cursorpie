@@ -1179,7 +1179,7 @@ pub fn prepare_with(want: Want) -> Result<Staged, InstallError> {
             e
         }
     };
-    fetch_package(&url, &package, asset.size, &expected).map_err(&failed)?;
+    fetch_package(&url, &package, asset.size, &expected).map_err(failed)?;
     set_step(Step::Preparing);
     stage(
         release.version,
