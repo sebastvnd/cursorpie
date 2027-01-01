@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.10.5
+
 - **Fix: Print Screen could not be recorded as a shortcut.** On Windows, pressing PrtSc while recording did its
   normal job (or opened your screenshot tool) and nothing was saved. It can now be recorded for a slice, and with a
   modifier as the combination that opens the pie.
