@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="How to use the intelligent pie, what it learns and keeps private, and the small scoring code behind its suggestions.">
+  <title>The intelligent pie: a menu that learns your habits — CursorPie Blog</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://sebastvnd.github.io/cursorpie/blog/the-intelligent-pie/">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="CursorPie">
+  <meta property="og:title" content="The intelligent pie: a menu that learns your habits">
+  <meta property="og:description" content="How to use the intelligent pie, what it learns and keeps private, and the small scoring code behind its suggestions.">
+  <meta property="og:url" content="https://sebastvnd.github.io/cursorpie/blog/the-intelligent-pie/">
+  <meta property="og:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <meta property="article:published_time" content="2027-01-01">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The intelligent pie: a menu that learns your habits">
+  <meta name="twitter:description" content="How to use the intelligent pie, what it learns and keeps private, and the small scoring code behind its suggestions.">
+  <meta name="twitter:image" content="https://sebastvnd.github.io/cursorpie/assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "The intelligent pie: a menu that learns your habits",
+    "description": "How to use the intelligent pie, what it learns and keeps private, and the small scoring code behind its suggestions.",
+    "datePublished": "2027-01-01",
+    "inLanguage": "en",
+    "image": "https://sebastvnd.github.io/cursorpie/assets/og-image.png",
+    "mainEntityOfPage": "https://sebastvnd.github.io/cursorpie/blog/the-intelligent-pie/",
+    "author": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" },
+    "publisher": { "@type": "Organization", "name": "CursorPie", "url": "https://sebastvnd.github.io/cursorpie/" }
+  }
+  </script>
+  <link rel="icon" href="../../assets/cursorpie-mark.png">
+  <script>
+    /* Saved theme before first paint, same key as the main site. */
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('cursorpie-theme');
+        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var m = document.querySelector('meta[name="theme-color"]');
+        if (m) m.setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../../assets/blog.css">
+  <link rel="stylesheet" href="../../assets/apple.css">
+</head>
+<body class="blog">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="topbar-pill">
+    <a class="brand" href="../../index.html" aria-label="CursorPie home"><img src="../../assets/cursorpie-logo.png" alt="CursorPie"></a>
+    <nav class="nav" id="nav" aria-label="Main navigation">
+      <a href="../../index.html#how-it-works">How it works</a>
+      <a href="../../index.html#features">Features</a>
+      <a href="../../flowhub/">Flow Hub</a>
+      <a href="../" aria-current="page" class="is-here">Blog</a>
+      <a href="../../developer/">Developers</a>
+      <a href="../../index.html#download">Download</a>
+      <a href="../../index.html?doc=docs/README.md">Docs</a>
+    </nav>
+    <div class="topbar-tools">
+      <a class="icon-btn gh" href="https://github.com/sebastvnd/cursorpie" target="_blank" rel="noopener" aria-label="GitHub" data-tip="GitHub"><span class="icon" aria-hidden="true">&#xe576;</span></a>
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to dark theme" data-tip="Dark theme"><span class="icon" aria-hidden="true">&#xe330;</span></button>
+      <a class="btn btn-sm btn-lime topbar-cta" href="../../index.html#download">Get it <span class="icon" aria-hidden="true">&#xe20c;</span></a>
+      <button class="icon-btn menu-btn" type="button" id="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="nav"><span class="burger"><i></i><i></i></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <header class="post-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">CursorPie</a><span class="sep">/</span><a href="../">Blog</a><span class="sep">/</span><b>Intelligent pie</b>
+      </nav>
+      <h1>The intelligent pie: a menu that learns your habits</h1>
+      <p class="post-dek">How to use the intelligent pie, what it learns and keeps private, and the small scoring code behind its suggestions.</p>
+      <p class="meta"><time datetime="2027-01-01">January 1, 2027</time> · 4 min read · Intelligent pie, Rust</p>
+    </div>
+  </header>
+
+  <div class="wrap post-layout">
+    <article class="post" id="post">
+
+      <aside class="tldr" aria-label="Short version">
+          <h2 id="summary">Summary</h2>
+          <ul>
+            <li>The intelligent pie suggests apps, pages, actions and flows based on what you actually use.</li>
+            <li>It is off until you switch it on, and what it learns stays on your computer.</li>
+            <li>Hold Space while a pie is open to switch to it.</li>
+            <li>Behind it is simple arithmetic: fading habits, ranks and weights.</li>
+          </ul>
+        </aside>
+
+        <h2 id="why">A pie that fills itself</h2>
+        <p>A normal pie is yours: you decide what goes on every slice. That works well for things that never change. But your day does change. In the morning you live in mail and calendar, later in an editor and a browser. Editing the menu for every phase would be more work than it saves.</p>
+        <p>The intelligent pie takes the other route. It watches which things you use and offers the likely ones under your pointer. Your own pies stay as they are.</p>
+
+        <h2 id="start">Trying it in three steps</h2>
+        <ol>
+          <li>Open <strong>Settings &gt; Behavior &gt; Intelligent</strong>, switch <strong>Learn and suggest</strong> on and press <strong>Save</strong>.</li>
+          <li>Use your computer normally for a day or two. <strong>Learn now</strong> shows how much has been picked up.</li>
+          <li>Open a pie and hold <strong>Space</strong> for about a second. Release the mouse button over a suggestion to run it.</li>
+        </ol>
+        <p>A quick press of Space still opens Settings. Prefer to keep your pie and add just one smart corner? Add an <strong>intelligent slice</strong>: a submenu that fills itself, for example with the pages open in your browser (this needs the browser extension).</p>
+        <p>One thing we care about: suggestions are made once when you press, and they do not move until you release. What you see under the pointer is what runs.</p>
+
+        <h2 id="privacy">What it keeps, and what it never reads</h2>
+        <p>It learns which app is in front, which sites you visit and what you run from the pie. It never reads window titles, page titles, page content or what you type. By default a page is remembered only by its site. Everything is in one local file, you can ignore any app or site, and <strong>Forget everything</strong> deletes it all.</p>
+
+        <h2 id="fading">Under the hood: habits fade</h2>
+        <p>A habit from last week should count more than one from spring. So every value loses half of its weight after a <em>half-life</em>:</p>
+<pre data-file="src/smart/habits.rs"><code>fn fade(value: f32, at: u64, now: u64, half_life_days: f64) -&gt; f32 {
+    if value &lt;= 0.0 {
+        return 0.0;
+    }
+    let age = now.saturating_sub(at) as f64 / DAY;
+    (f64::from(value) * 0.5f64.powf(age / half_life_days.max(0.1))) as f32
+}</code></pre>
+        <p>The half-life is a quarter of the <strong>Forget after</strong> setting, so 30 days with the default of 120. A habit worth 8 is worth 4 after 30 days and 2 after 60, if you never repeat it.</p>
+
+        <h2 id="next">What usually comes next</h2>
+        <p>CursorPie also remembers which app tends to follow which. If you usually go from your design tool to chat, chat gets a lift while you are designing:</p>
+<pre data-file="src/smart/suggest.rs (shortened)"><code>let mut score = input.habits.app_score(id, now, hl, tod);
+if let Some(f) = front {
+    score += NEXT_WEIGHT * input.habits.next_chance(f, id, now, hl);
+}
+if open_only {
+    score += 0.5; // open now: worth more than a habit alone
+}</code></pre>
+
+        <h2 id="mix">Mixing different kinds of things</h2>
+        <p>Minutes spent in an app and visits to a page are not the same unit, so their raw scores cannot be compared. Instead each source ranks its own list, and only the position and the share of the top score are used:</p>
+<pre data-file="src/smart/suggest.rs (shortened)"><code>for (rank, c) in list.into_iter().enumerate() {
+    let adjusted = c.score / top * RANK_DECAY.powi(rank as i32) * weight(source);
+    mixed.push((adjusted, c));
+}</code></pre>
+        <p><code>RANK_DECAY</code> is 0.8, so each next entry of a source is marked down. This keeps one source from taking the whole ring just because its numbers are large. Each source also has a weight: open apps and actions 1.0, open pages 0.95, frequent apps 0.9, frequent pages 0.85 and flows 0.8. Ties are broken by name and key, so the order does not jump around at random.</p>
+
+        <h2 id="limits">Honest limits</h2>
+        <ul>
+          <li>It needs a little time. A new setup has nothing to suggest.</li>
+          <li>It looks every few seconds, so a very short visit to an app can be missed.</li>
+          <li>Holding Space does not work on Linux Wayland, though intelligent slices do.</li>
+        </ul>
+        <p>Try it for a few days. If it is not for you, switch it off and your own pie is all that remains.</p>
+
+        <section class="post-end" aria-labelledby="more-h">
+          <h2 id="more-h">Read further</h2>
+          <p><a href="../../index.html?doc=docs/user/intelligent-pie.md">Intelligent pie in the user guide</a> and the <a href="https://github.com/sebastvnd/cursorpie/tree/main/src/smart">source of the suggestions</a>.</p>
+        </section>
+
+        <nav class="post-next" aria-label="More">
+        <a href="../">&larr; All posts</a>
+        <a href="../../index.html?doc=CHANGELOG.md">Changelog &rarr;</a>
+      </nav>
+    </article>
+
+    <aside class="toc" id="toc" aria-label="On this page"></aside>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand rv">
+                        <a href="../../index.html" aria-label="CursorPie home"
+                            ><img
+                                src="../../assets/cursorpie-logo.png"
+                                alt="CursorPie"
+                        /></a>
+                        <p class="footer-tag">
+                            Your actions, under your cursor. Free and open
+                            source.
+                        </p>
+                        <div class="footer-actions">
+                            <a class="footer-btn" href="../../index.html#download"
+                                ><i class="icon" aria-hidden="true">&#xe20c;</i>
+                                Download</a
+                            >
+                            <a
+                                class="footer-btn footer-btn-ghost"
+                                href="https://github.com/sebastvnd/cursorpie"
+                                target="_blank"
+                                rel="noopener"
+                                ><i class="icon" aria-hidden="true">&#xe576;</i>
+                                GitHub</a
+                            >
+                        </div>
+                    </div>
+                    <nav class="footer-col rv" style="--d: 0.06s" aria-label="Learn">
+        <h4>Learn</h4>
+        <ul>
+          <li><a href="../../index.html?doc=docs/README.md">Documentation</a></li>
+          <li><a href="../../index.html?doc=docs/user/install.md">Installation</a></li>
+          <li><a href="../../index.html?doc=docs/user/README.md">User guide</a></li>
+          <li><a href="../../flowhub/">Flow Hub</a></li>
+          <li><a href="../">Blog</a></li>
+          <li><a href="../../index.html?doc=docs/user/configuration.md">Configuration</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col rv" style="--d: 0.12s" aria-label="Project">
+        <h4>Project</h4>
+        <ul>
+          <li><a href="../../index.html?doc=CHANGELOG.md">Changelog</a></li>
+          <li><a href="../../index.html?doc=docs/user/known-issues.md">Known issues</a></li>
+          <li><a href="../../developer/">Developers</a></li>
+          <li><a href="../../developer/kanban/">Kanban board</a></li>
+          <li><a href="../../index.html?doc=CONTRIBUTING.md">Contributing</a></li>
+          <li><a href="https://github.com/sebastvnd/cursorpie/issues" target="_blank" rel="noopener">Report an issue</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span><span>© <span data-year>2026</span> CursorPie · MIT License</span></span>
+      <span><span>Made with Rust and egui · Inspired by Kando</span></span>
+    </div>
+  </div>
+</footer>
+
+<script src="../../assets/blog.js" defer></script>
+</body>
+</html>
